@@ -187,7 +187,7 @@ def resolve_custom_sound(sound_name: str):
     """Return a Path when the sound setting is an explicit file path."""
     if not sound_name:
         return None
-    if "/" not in sound_name and "~" not in sound_name:
+    if "/" not in sound_name and "\\" not in sound_name and "~" not in sound_name:
         return None
     path = Path(sound_name).expanduser()
     return path if path.exists() else None

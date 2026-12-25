@@ -158,7 +158,7 @@ def resolve_sound_path(sound_name: str):
     aiff...) or bare names looked up in the macOS sound libraries.
     """
     expanded = Path(sound_name).expanduser()
-    if expanded.is_absolute() or "/" in sound_name or "~" in sound_name:
+    if expanded.is_absolute() or "/" in sound_name or "\\" in sound_name or "~" in sound_name:
         return expanded if expanded.exists() else None
     for base in (Path("/System/Library/Sounds"), Path.home() / "Library" / "Sounds"):
         for ext in (".aiff", ".wav", ".mp3", ".m4a", ""):
