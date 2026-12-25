@@ -13,22 +13,40 @@ final class PopupContentView: NSVisualEffectView {
     }
 }
 
+func argumentValue(named name: String, default fallback: String) -> String {
+    let arguments = CommandLine.arguments
+    guard let index = arguments.firstIndex(of: name), index + 1 < arguments.count else {
+        return fallback
+    }
+    return arguments[index + 1]
+}
+
+func hexColor(_ hex: String) -> NSColor? {
+    var value = hex.trimmingCharacters(in: .whitespacesAndNewlines)
+    if value.hasPrefix("#") { value.removeFirst() }
+    guard value.count == 6, let rgb = UInt64(value, radix: 16) else { return nil }
+    let red = CGFloat((rgb >> 16) & 0xff) / 255.0
+    let green = CGFloat((rgb >> 8) & 0xff) / 255.0
+    let blue = CGFloat(rgb & 0xff) / 255.0
+    return NSColor(calibratedRed: red, green: green, blue: blue, alpha: 1.0)
+}
+
 final class PopupController: NSObject {
     private var windows: [NSWindow] = []
     private var closed = false
 
-    func show(kind: String, title: String, message: String, subtitle: String, duration: TimeInterval, allScreens: Bool) {
-        let screens = allScreens ? NSScreen.screens : [Self.currentScreen()]
+    func show(options: PopupOptions) {
+        let screens = options.allScreens ? NSScreen.screens : [Self.currentScreen()]
         for screen in screens {
-            let window = makeWindow(kind: kind, title: title, message: message, subtitle: subtitle, screen: screen)
+            let window = makeWindow(options: options, screen: screen)
             windows.append(window)
             window.orderFrontRegardless()
         }
         if let first = windows.first {
             first.makeKeyAndOrderFront(nil)
         }
-        if duration > 0 {
-            Timer.scheduledTimer(withTimeInterval: duration, repeats: false) { [weak self] _ in
+        if options.duration > 0 {
+            Timer.scheduledTimer(withTimeInterval: options.duration, repeats: false) { [weak self] _ in
                 self?.closePopup()
             }
         }
@@ -44,9 +62,9 @@ final class PopupController: NSObject {
         NSApplication.shared.terminate(nil)
     }
 
-    private func makeWindow(kind: String, title: String, message: String, subtitle: String, screen: NSScreen) -> NSWindow {
-        let width: CGFloat = 640
-        let height: CGFloat = 230
+    private func makeWindow(options: PopupOptions, screen: NSScreen) -> NSWindow {
+        let width = CGFloat(options.width)
+        let height = CGFloat(options.height)
         let origin = NSPoint(x: screen.frame.midX - width / 2, y: screen.frame.midY - height / 2)
         let window = PopupWindow(
             contentRect: NSRect(origin: origin, size: NSSize(width: width, height: height)),
@@ -72,44 +90,55 @@ final class PopupController: NSObject {
         content.onClick = { [weak self] in self?.closePopup() }
         window.contentView = content
 
+        let padding: CGFloat = 28
+        let textWidth = width - padding * 2
+
         let accent = NSView(frame: NSRect(x: 0, y: 0, width: 8, height: height))
         accent.wantsLayer = true
-        accent.layer?.backgroundColor = Self.accentColor(for: kind).cgColor
+        accent.layer?.backgroundColor = options.accent.cgColor
         content.addSubview(accent)
 
-        let titleLabel = NSTextField(labelWithString: title)
-        titleLabel.frame = NSRect(x: 28, y: 166, width: 584, height: 34)
+        let titleHeight: CGFloat = 34
+        let titleY = height - padding - titleHeight + 6
+        let titleLabel = NSTextField(labelWithString: options.title)
+        titleLabel.frame = NSRect(x: padding, y: titleY, width: textWidth, height: titleHeight)
         titleLabel.font = NSFont.systemFont(ofSize: 25, weight: .bold)
         titleLabel.textColor = .labelColor
         titleLabel.lineBreakMode = .byTruncatingTail
         content.addSubview(titleLabel)
 
-        if !subtitle.isEmpty {
-            let subtitleLabel = NSTextField(labelWithString: subtitle)
-            subtitleLabel.frame = NSRect(x: 28, y: 145, width: 584, height: 18)
+        var cursorY = titleY
+        if !options.subtitle.isEmpty {
+            let subtitleLabel = NSTextField(labelWithString: options.subtitle)
+            let subtitleY = titleY - 21
+            subtitleLabel.frame = NSRect(x: padding, y: subtitleY, width: textWidth, height: 18)
             subtitleLabel.font = NSFont.systemFont(ofSize: 12, weight: .medium)
             subtitleLabel.textColor = .secondaryLabelColor
             subtitleLabel.lineBreakMode = .byTruncatingTail
             content.addSubview(subtitleLabel)
+            cursorY = subtitleY
         }
 
-        let messageLabel = NSTextField(labelWithString: message)
-        messageLabel.frame = NSRect(x: 28, y: 72, width: 584, height: 66)
+        let bottomReserve: CGFloat = 62
+        let messageTop = cursorY - 8
+        let messageHeight = max(24, messageTop - bottomReserve)
+        let messageLabel = NSTextField(labelWithString: options.message)
+        messageLabel.frame = NSRect(x: padding, y: bottomReserve, width: textWidth, height: messageHeight)
         messageLabel.font = NSFont.systemFont(ofSize: 16, weight: .regular)
         messageLabel.textColor = .labelColor
         messageLabel.lineBreakMode = .byWordWrapping
-        messageLabel.maximumNumberOfLines = 3
-        messageLabel.preferredMaxLayoutWidth = 584
+        messageLabel.maximumNumberOfLines = max(1, Int(messageHeight / 22))
+        messageLabel.preferredMaxLayoutWidth = textWidth
         content.addSubview(messageLabel)
 
-        let hintLabel = NSTextField(labelWithString: dismissHint)
-        hintLabel.frame = NSRect(x: 28, y: 28, width: 300, height: 18)
+        let hintLabel = NSTextField(labelWithString: options.hint)
+        hintLabel.frame = NSRect(x: padding, y: 24, width: textWidth - 130, height: 18)
         hintLabel.font = NSFont.systemFont(ofSize: 11, weight: .regular)
         hintLabel.textColor = .tertiaryLabelColor
         content.addSubview(hintLabel)
 
-        let button = NSButton(frame: NSRect(x: 508, y: 22, width: 104, height: 34))
-        button.title = buttonTitle
+        let button = NSButton(frame: NSRect(x: width - padding - 104, y: 18, width: 104, height: 34))
+        button.title = options.button
         button.bezelStyle = .rounded
         button.controlSize = .large
         button.target = self
@@ -118,17 +147,6 @@ final class PopupController: NSObject {
         content.addSubview(button)
 
         return window
-    }
-
-    private static func accentColor(for kind: String) -> NSColor {
-        switch kind {
-        case "attention":
-            return .systemOrange
-        case "complete":
-            return .systemGreen
-        default:
-            return .systemBlue
-        }
     }
 
     private static func currentScreen() -> NSScreen {
@@ -140,30 +158,50 @@ final class PopupController: NSObject {
     }
 }
 
-func argumentValue(named name: String, default fallback: String) -> String {
-    let arguments = CommandLine.arguments
-    guard let index = arguments.firstIndex(of: name), index + 1 < arguments.count else {
-        return fallback
-    }
-    return arguments[index + 1]
-}
+struct PopupOptions {
+    var kind: String
+    var title: String
+    var message: String
+    var subtitle: String
+    var duration: TimeInterval
+    var allScreens: Bool
+    var hint: String
+    var button: String
+    var accent: NSColor
+    var width: Double
+    var height: Double
 
-let kind = argumentValue(named: "--kind", default: "info")
-let title = argumentValue(named: "--title", default: "AI Coding Alerts")
-let message = argumentValue(named: "--message", default: "Notification")
-let subtitle = argumentValue(named: "--subtitle", default: "")
-let durationText = argumentValue(named: "--duration", default: "8")
-let duration = TimeInterval(durationText) ?? 8
-let allScreens = CommandLine.arguments.contains("--all-screens")
-let dismissHint = argumentValue(named: "--hint", default: "Click or press Esc to dismiss")
-let buttonTitle = argumentValue(named: "--button", default: "OK")
+    static func fromArguments() -> PopupOptions {
+        let kind = argumentValue(named: "--kind", default: "info")
+        let defaultAccent: NSColor
+        switch kind {
+        case "attention": defaultAccent = .systemOrange
+        case "complete": defaultAccent = .systemGreen
+        default: defaultAccent = .systemBlue
+        }
+        let accent = hexColor(argumentValue(named: "--accent", default: "")) ?? defaultAccent
+        return PopupOptions(
+            kind: kind,
+            title: argumentValue(named: "--title", default: "AI Coding Alerts"),
+            message: argumentValue(named: "--message", default: "Notification"),
+            subtitle: argumentValue(named: "--subtitle", default: ""),
+            duration: TimeInterval(argumentValue(named: "--duration", default: "8")) ?? 8,
+            allScreens: CommandLine.arguments.contains("--all-screens"),
+            hint: argumentValue(named: "--hint", default: "Click or press Esc to dismiss"),
+            button: argumentValue(named: "--button", default: "OK"),
+            accent: accent,
+            width: Double(argumentValue(named: "--width", default: "640")) ?? 640,
+            height: Double(argumentValue(named: "--height", default: "230")) ?? 230
+        )
+    }
+}
 
 let application = NSApplication.shared
 application.setActivationPolicy(.accessory)
 application.activate(ignoringOtherApps: true)
 
 let controller = PopupController()
-controller.show(kind: kind, title: title, message: message, subtitle: subtitle, duration: duration, allScreens: allScreens)
+controller.show(options: PopupOptions.fromArguments())
 
 NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
     if event.keyCode == 53 {

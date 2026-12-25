@@ -58,15 +58,28 @@ class WindowsPlatform(Platform):
 
     def play_sound(self, category: str, sound_name: str = "") -> bool:
         # winsound is stdlib on Windows; playing is blocking, so spawn it.
-        alias = {
-            "attention": "SystemExclamation",
-            "complete": "SystemAsterisk",
-            "info": "SystemDefault",
-        }.get(category, "SystemDefault")
-        code = (
-            "import winsound,time;"
-            f"winsound.PlaySound('{alias}',winsound.SND_ALIAS);"
-        )
+        if sound_name and ("/" in sound_name or "\\" in sound_name or "~" in sound_name):
+            from pathlib import Path
+
+            path = Path(sound_name).expanduser()
+            if path.exists() and path.suffix.lower() == ".wav":
+                escaped = str(path).replace("'", "\\'")
+                code = f"import winsound;winsound.PlaySound(r'{escaped}',winsound.SND_FILENAME)"
+            else:
+                # winsound only plays wav; non-wav custom files unsupported on Windows
+                code = ""
+        else:
+            alias = {
+                "attention": "SystemExclamation",
+                "complete": "SystemAsterisk",
+                "info": "SystemDefault",
+            }.get(category, "SystemDefault")
+            code = (
+                "import winsound,time;"
+                f"winsound.PlaySound('{alias}',winsound.SND_ALIAS);"
+            )
+        if not code:
+            return False
         try:
             import sys
 
@@ -81,10 +94,9 @@ class WindowsPlatform(Platform):
         title: str,
         message: str,
         subtitle: str,
-        duration: float,
-        all_screens: bool,
+        options: dict,
     ) -> bool:
-        command = tk_popup_command(category, title, message, subtitle, duration)
+        command = tk_popup_command(category, title, message, subtitle, options)
         if command is None:
             return False
         try:

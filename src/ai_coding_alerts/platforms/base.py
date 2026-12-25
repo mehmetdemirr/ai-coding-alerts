@@ -24,8 +24,7 @@ class Platform:
         title: str,
         message: str,
         subtitle: str,
-        duration: float,
-        all_screens: bool,
+        options: dict,
     ) -> bool:
         return False
 

@@ -26,6 +26,11 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     parser.add_argument("--message", default="")
     parser.add_argument("--subtitle", default="")
     parser.add_argument("--duration", type=float, default=8.0)
+    parser.add_argument("--accent", default="")
+    parser.add_argument("--hint", default="Click or press Esc to dismiss")
+    parser.add_argument("--button", default="OK")
+    parser.add_argument("--width", type=int, default=620)
+    parser.add_argument("--height", type=int, default=220)
     return parser.parse_args(argv)
 
 
@@ -37,6 +42,10 @@ def main(argv: list[str]) -> int:
         return 1
 
     accent, foreground = COLORS.get(args.kind, COLORS["info"])
+    if args.accent:
+        candidate = args.accent if args.accent.startswith("#") else f"#{args.accent}"
+        if len(candidate) == 7:
+            accent = candidate
 
     root = tk.Tk()
     root.title(args.title or "AI Coding Alerts")
@@ -46,7 +55,7 @@ def main(argv: list[str]) -> int:
     except Exception:
         pass
 
-    width, height = 620, 220
+    width, height = max(320, args.width), max(140, args.height)
     screen_w = root.winfo_screenwidth()
     screen_h = root.winfo_screenheight()
     x = max(0, (screen_w - width) // 2)
@@ -96,9 +105,19 @@ def main(argv: list[str]) -> int:
         except Exception:
             pass
 
+    if args.hint:
+        tk.Label(
+            inner,
+            text=args.hint,
+            bg=accent,
+            fg=foreground,
+            font=("Helvetica", 10),
+            anchor="w",
+        ).pack(side="bottom", anchor="w")
+
     button = tk.Button(
         inner,
-        text="OK",
+        text=args.button,
         command=close,
         font=("Helvetica", 13, "bold"),
         padx=18,

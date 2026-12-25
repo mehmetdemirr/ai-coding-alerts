@@ -45,7 +45,8 @@ class LinuxPlatform(Platform):
             return False
 
     def play_sound(self, category: str, sound_name: str = "") -> bool:
-        path = Path(SOUND_FILES.get(category, SOUND_FILES["info"]))
+        custom = resolve_custom_sound(sound_name)
+        path = custom or Path(SOUND_FILES.get(category, SOUND_FILES["info"]))
         return self._play_file(path) or self._bell()
 
     def _play_file(self, path: Path) -> bool:
@@ -75,12 +76,13 @@ class LinuxPlatform(Platform):
         title: str,
         message: str,
         subtitle: str,
-        duration: float,
-        all_screens: bool,
+        options: dict,
     ) -> bool:
-        command = self._zenity_command(category, title, message, subtitle, duration)
+        duration = float(options.get("duration", 8) or 0)
+        command = self._zenity_command(category, title, message, subtitle, duration,
+                                       width=int(options.get("width", 640) or 640))
         if command is None:
-            command = tk_popup_command(category, title, message, subtitle, duration)
+            command = tk_popup_command(category, title, message, subtitle, options)
         if command is None:
             return False
         try:
@@ -97,7 +99,7 @@ class LinuxPlatform(Platform):
         except Exception:
             return False
 
-    def _zenity_command(self, category, title, message, subtitle, duration):
+    def _zenity_command(self, category, title, message, subtitle, duration, width=640):
         binary = shutil.which("zenity")
         if not binary:
             return None
@@ -108,7 +110,7 @@ class LinuxPlatform(Platform):
             f"--{kind}",
             "--title", title,
             "--text", f"{title}\n\n{body}",
-            "--width", "640",
+            "--width", str(int(width or 640)),
         ]
         if duration and duration > 0:
             # zenity has no auto-close; wrap with timeout.
@@ -171,3 +173,13 @@ class LinuxPlatform(Platform):
         for tool in ("notify-send", "zenity", "paplay", "xdotool", "wmctrl"):
             caps[tool] = bool(shutil.which(tool))
         return caps
+
+
+def resolve_custom_sound(sound_name: str):
+    """Return a Path when the sound setting is an explicit file path."""
+    if not sound_name:
+        return None
+    if "/" not in sound_name and "~" not in sound_name:
+        return None
+    path = Path(sound_name).expanduser()
+    return path if path.exists() else None

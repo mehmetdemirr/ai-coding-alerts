@@ -68,6 +68,17 @@ DEFAULT_CONFIG: dict[str, Any] = {
         "complete": 6,
         "info": 8,
     },
+    "popup_colors": {
+        "attention": "",
+        "complete": "",
+        "info": "",
+    },
+    "popup_size": {
+        "width": 640,
+        "height": 230,
+    },
+    "popup_button": "",
+    "popup_hint": "",
     "dedupe_seconds": 2,
     "target_apps": {
         "devin": "Devin",

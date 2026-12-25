@@ -288,6 +288,20 @@ def popup_duration(config: dict[str, Any], category: str) -> float:
         return 8.0
 
 
+def popup_options(config: dict[str, Any], category: str) -> dict[str, Any]:
+    colors = config.get("popup_colors") or {}
+    size = config.get("popup_size") or {}
+    return {
+        "duration": popup_duration(config, category),
+        "all_screens": bool(config.get("popup_all_screens", False)),
+        "accent": str(colors.get(category) or ""),
+        "width": size.get("width", 640),
+        "height": size.get("height", 230),
+        "button": str(config.get("popup_button") or ""),
+        "hint": str(config.get("popup_hint") or ""),
+    }
+
+
 def emit_alert(tool: str, hint: str, payload: dict[str, Any], force: bool = False) -> int:
     config = cfg.load_config()
     platform = get_platform()
@@ -331,8 +345,7 @@ def emit_alert(tool: str, hint: str, payload: dict[str, Any], force: bool = Fals
                     alert["title"],
                     alert["message"],
                     alert["subtitle"],
-                    popup_duration(config, alert["category"]),
-                    bool(config.get("popup_all_screens", False)),
+                    popup_options(config, alert["category"]),
                 )
             notification_needed = config.get("notifications", True) and (
                 not popup_ok or not config.get("popup_replaces_notification", True)

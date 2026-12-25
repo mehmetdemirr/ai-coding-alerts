@@ -94,6 +94,8 @@ ai-alerts unsnooze
 ai-alerts history 20          # recent alert log
 ai-alerts config              # print config file
 ai-alerts config popup false  # disable the big popup
+ai-alerts config popup_colors.attention '"#bf3989"'   # custom accent color
+ai-alerts config sounds.attention "~/Music/siren.mp3" # custom sound file
 ```
 
 ## Configuration
@@ -109,6 +111,8 @@ Config lives in `~/.config/ai-coding-alerts/config.json`
   "popup_all_screens": false,
   "popup_replaces_notification": false,
   "popup_durations": { "attention": 0, "complete": 6, "info": 8 },
+  "popup_colors": { "attention": "", "complete": "", "info": "" },
+  "popup_size": { "width": 640, "height": 230 },
   "suppress_when_frontmost": true,
   "focus_attention": true,
   "focus_complete": false,
@@ -130,7 +134,17 @@ Highlights:
   response snippets. Off by default for privacy.
 - `messages` — override any title/message template for localization, e.g.
   `{ "messages": { "complete_title": "{label} bitirdi" } }`.
-- `sounds` — macOS sound names per category (`Ping`, `Glass`, `Pop`, `Hero`…).
+- `popup_colors` — custom accent color per category as hex, e.g.
+  `{ "popup_colors": { "attention": "#bf3989" } }`.
+- `popup_size` — popup dimensions; go big: `{ "popup_size": { "width": 800,
+  "height": 300 } }`.
+- `popup_button` / `popup_hint` — custom button and hint texts.
+- `sounds` — per-category sounds. Use macOS sound names (`Ping`, `Glass`,
+  `Pop`, `Hero`…), names of files you dropped into `~/Library/Sounds`, or
+  **full paths to your own audio files** — mp3, wav, aiff and m4a all work on
+  macOS, e.g. `{ "sounds": { "attention": "~/Music/siren.mp3" } }`. On Linux
+  file paths play via `paplay`/`aplay`; on Windows only `.wav` files are
+  supported (a winsound limitation).
 
 ## Platform support
 

@@ -42,8 +42,8 @@ class MacOSPlatform(Platform):
     def play_sound(self, category: str, sound_name: str = "") -> bool:
         if not sound_name:
             sound_name = {"attention": "Ping", "complete": "Glass"}.get(category, "Pop")
-        sound_path = Path("/System/Library/Sounds") / f"{sound_name}.aiff"
-        if not sound_path.exists():
+        sound_path = resolve_sound_path(sound_name)
+        if sound_path is None:
             return False
         try:
             spawn_detached(["afplay", str(sound_path)])
@@ -78,8 +78,7 @@ class MacOSPlatform(Platform):
         title: str,
         message: str,
         subtitle: str,
-        duration: float,
-        all_screens: bool,
+        options: dict,
     ) -> bool:
         binary = cfg.popup_binary_path()
         if binary.exists() and os.access(binary, os.X_OK):
@@ -89,12 +88,17 @@ class MacOSPlatform(Platform):
                 "--title", title,
                 "--message", message,
                 "--subtitle", subtitle,
-                "--duration", str(duration),
+                "--duration", str(options.get("duration", 8)),
+                "--width", str(options.get("width", 640) or 640),
+                "--height", str(options.get("height", 230) or 230),
             ]
-            if all_screens:
+            for key, flag in (("accent", "--accent"), ("button", "--button"), ("hint", "--hint")):
+                if options.get(key):
+                    command += [flag, str(options[key])]
+            if options.get("all_screens"):
                 command.append("--all-screens")
         else:
-            command = tk_popup_command(category, title, message, subtitle, duration)
+            command = tk_popup_command(category, title, message, subtitle, options)
             if not command:
                 return False
         try:
@@ -137,6 +141,23 @@ class MacOSPlatform(Platform):
         caps["native_popup_binary"] = cfg.popup_binary_path().exists()
         caps["swiftc"] = bool(_which("swiftc"))
         return caps
+
+
+def resolve_sound_path(sound_name: str):
+    """Resolve a sound setting to a playable file path.
+
+    Accepts explicit file paths (any format afplay supports: mp3, wav, m4a,
+    aiff...) or bare names looked up in the macOS sound libraries.
+    """
+    expanded = Path(sound_name).expanduser()
+    if expanded.is_absolute() or "/" in sound_name or "~" in sound_name:
+        return expanded if expanded.exists() else None
+    for base in (Path("/System/Library/Sounds"), Path.home() / "Library" / "Sounds"):
+        for ext in (".aiff", ".wav", ".mp3", ".m4a", ""):
+            candidate = base / f"{sound_name}{ext}"
+            if candidate.exists():
+                return candidate
+    return None
 
 
 def _which(name: str) -> str:
