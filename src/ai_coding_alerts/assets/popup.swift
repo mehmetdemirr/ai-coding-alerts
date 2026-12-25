@@ -65,7 +65,18 @@ final class PopupController: NSObject {
     private func makeWindow(options: PopupOptions, screen: NSScreen) -> NSWindow {
         let width = CGFloat(options.width)
         let height = CGFloat(options.height)
-        let origin = NSPoint(x: screen.frame.midX - width / 2, y: screen.frame.midY - height / 2)
+        let frame = screen.visibleFrame
+        let margin: CGFloat = 60
+        let y: CGFloat
+        switch options.position {
+        case "top":
+            y = frame.maxY - height - margin
+        case "bottom":
+            y = frame.minY + margin
+        default:
+            y = frame.midY - height / 2
+        }
+        let origin = NSPoint(x: frame.midX - width / 2, y: y)
         let window = PopupWindow(
             contentRect: NSRect(origin: origin, size: NSSize(width: width, height: height)),
             styleMask: [.borderless],
@@ -170,6 +181,7 @@ struct PopupOptions {
     var accent: NSColor
     var width: Double
     var height: Double
+    var position: String
 
     static func fromArguments() -> PopupOptions {
         let kind = argumentValue(named: "--kind", default: "info")
@@ -191,7 +203,8 @@ struct PopupOptions {
             button: argumentValue(named: "--button", default: "OK"),
             accent: accent,
             width: Double(argumentValue(named: "--width", default: "640")) ?? 640,
-            height: Double(argumentValue(named: "--height", default: "230")) ?? 230
+            height: Double(argumentValue(named: "--height", default: "230")) ?? 230,
+            position: argumentValue(named: "--position", default: "center")
         )
     }
 }

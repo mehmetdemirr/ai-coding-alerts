@@ -159,6 +159,9 @@ Highlights:
 - `popup_size` — popup dimensions; go big: `{ "popup_size": { "width": 800,
   "height": 300 } }`.
 - `popup_button` / `popup_hint` — custom button and hint texts.
+- `popup_position` — `center` (default), `top` or `bottom` of the screen.
+- `sound_volume` — playback volume 0.0-1.0 (macOS/Linux; not supported by
+  the Windows sound API).
 - `sounds` — per-category sounds. Use macOS sound names (`Ping`, `Glass`,
   `Pop`, `Hero`…), names of files you dropped into `~/Library/Sounds`, or
   **full paths to your own audio files** — mp3, wav, aiff and m4a all work on

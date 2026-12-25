@@ -45,20 +45,29 @@ class LinuxPlatform(Platform):
         except Exception:
             return False
 
-    def play_sound(self, category: str, sound_name: str = "") -> bool:
+    def play_sound(self, category: str, sound_name: str = "", volume: float = 1.0) -> bool:
         custom = resolve_custom_sound(sound_name)
         path = custom or Path(SOUND_FILES.get(category, SOUND_FILES["info"]))
-        return self._play_file(path) or self._bell()
+        return self._play_file(path, volume) or self._bell()
 
-    def _play_file(self, path: Path) -> bool:
+    def _play_file(self, path: Path, volume: float = 1.0) -> bool:
         if not path.exists():
             return False
         for player in ("paplay", "aplay", "pw-play"):
             binary = shutil.which(player)
             if not binary:
                 continue
+            command = [binary]
+            if player == "paplay":
+                try:
+                    level = max(0.0, min(1.0, float(volume)))
+                except (TypeError, ValueError):
+                    level = 1.0
+                if level < 1.0:
+                    command.append(f"--volume={int(level * 65536)}")
+            command.append(str(path))
             try:
-                spawn_detached([binary, str(path)])
+                spawn_detached(command)
                 return True
             except Exception:
                 continue

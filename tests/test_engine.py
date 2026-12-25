@@ -24,7 +24,7 @@ class FakePlatform:
         self.calls.append(("notify", title))
         return True
 
-    def play_sound(self, category, sound_name=""):
+    def play_sound(self, category, sound_name="", volume=1.0):
         self.calls.append(("sound", category))
         return True
 
@@ -274,3 +274,35 @@ def test_handle_hook_never_raises(aia_home, platform):
     # must always return 0 so agents are never blocked by hook failures
     assert engine.handle_hook("claude", "Stop", "{{{{not json") == 0
     assert engine.handle_hook("claude", "Stop", "") == 0
+
+
+# ---------- position and volume options ----------
+
+def test_popup_position_passed_through(aia_home, platform):
+    cfg.set_config_value("popup_position", '"top"')
+    payload = {"hook_event_name": "Stop", "session_id": "pos1", "cwd": "/x"}
+    engine.emit_alert("codex", "Stop", payload, force=True)
+    popup_calls = [c for c in platform.calls if c[0] == "popup"]
+    assert popup_calls[0][2]["position"] == "top"
+
+
+def test_popup_position_default_center(aia_home, platform):
+    payload = {"hook_event_name": "Stop", "session_id": "pos2", "cwd": "/x"}
+    engine.emit_alert("codex", "Stop", payload, force=True)
+    popup_calls = [c for c in platform.calls if c[0] == "popup"]
+    assert popup_calls[0][2]["position"] == "center"
+
+
+def test_sound_volume_from_config(aia_home, monkeypatch):
+    captured = {}
+
+    class VolumePlatform(FakePlatform):
+        def play_sound(self, category, sound_name="", volume=1.0):
+            captured["volume"] = volume
+            return True
+
+    fake = VolumePlatform()
+    monkeypatch.setattr(engine, "get_platform", lambda: fake)
+    cfg.set_config_value("sound_volume", "0.5")
+    engine.emit_alert("test", "Stop", {"hook_event_name": "Stop", "session_id": "vol1"}, force=True)
+    assert captured["volume"] == 0.5

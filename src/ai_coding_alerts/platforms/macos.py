@@ -40,14 +40,22 @@ class MacOSPlatform(Platform):
             return False
         return result.returncode == 0
 
-    def play_sound(self, category: str, sound_name: str = "") -> bool:
+    def play_sound(self, category: str, sound_name: str = "", volume: float = 1.0) -> bool:
         if not sound_name:
             sound_name = {"attention": "Ping", "complete": "Glass"}.get(category, "Pop")
         sound_path = resolve_sound_path(sound_name)
         if sound_path is None:
             return False
+        command = ["afplay"]
         try:
-            spawn_detached(["afplay", str(sound_path)])
+            level = float(volume)
+        except (TypeError, ValueError):
+            level = 1.0
+        if 0 < level < 1.0:
+            command += ["-v", f"{level:.2f}"]
+        command.append(str(sound_path))
+        try:
+            spawn_detached(command)
             return True
         except Exception:
             return False
@@ -93,7 +101,8 @@ class MacOSPlatform(Platform):
                 "--width", str(options.get("width", 640) or 640),
                 "--height", str(options.get("height", 230) or 230),
             ]
-            for key, flag in (("accent", "--accent"), ("button", "--button"), ("hint", "--hint")):
+            flag_map = (("accent", "--accent"), ("button", "--button"), ("hint", "--hint"), ("position", "--position"))
+            for key, flag in flag_map:
                 if options.get(key):
                     command += [flag, str(options[key])]
             if options.get("all_screens"):

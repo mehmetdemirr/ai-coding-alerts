@@ -299,6 +299,7 @@ def popup_options(config: dict[str, Any], category: str) -> dict[str, Any]:
         "height": size.get("height", 230),
         "button": str(config.get("popup_button") or ""),
         "hint": str(config.get("popup_hint") or ""),
+        "position": str(config.get("popup_position") or "center"),
     }
 
 
@@ -338,7 +339,8 @@ def emit_alert(tool: str, hint: str, payload: dict[str, Any], force: bool = Fals
         else:
             if config.get("sound", True):
                 sound_name = str(config.get("sounds", {}).get(alert["category"], ""))
-                sound_ok = platform.play_sound(alert["category"], sound_name)
+                volume = config.get("sound_volume", 1.0)
+                sound_ok = platform.play_sound(alert["category"], sound_name, volume=volume)
             if config.get("popup", False):
                 popup_ok = platform.popup(
                     alert["category"],

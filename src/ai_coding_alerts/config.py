@@ -80,6 +80,8 @@ DEFAULT_CONFIG: dict[str, Any] = {
     },
     "popup_button": "",
     "popup_hint": "",
+    "popup_position": "center",
+    "sound_volume": 1.0,
     "dedupe_seconds": 2,
     "target_apps": {
         "devin": "Devin",

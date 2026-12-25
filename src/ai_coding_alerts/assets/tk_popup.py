@@ -32,6 +32,7 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     parser.add_argument("--button", default="OK")
     parser.add_argument("--width", type=int, default=620)
     parser.add_argument("--height", type=int, default=220)
+    parser.add_argument("--position", default="center")
     return parser.parse_args(argv)
 
 
@@ -58,7 +59,13 @@ def main(argv: list[str]) -> int:
     screen_w = root.winfo_screenwidth()
     screen_h = root.winfo_screenheight()
     x = max(0, (screen_w - width) // 2)
-    y = max(0, int((screen_h - height) / 3))
+    margin = 60
+    if args.position == "top":
+        y = margin
+    elif args.position == "bottom":
+        y = max(0, screen_h - height - margin)
+    else:
+        y = max(0, int((screen_h - height) / 2))
     root.geometry(f"{width}x{height}+{x}+{y}")
 
     inner = tk.Frame(root, bg=accent, padx=28, pady=20)

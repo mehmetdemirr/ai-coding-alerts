@@ -4,6 +4,16 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.4.0] - 2026-12-25
+
+### Added
+- `popup_position` config (center/top/bottom) and a position picker in the
+  settings UI — the popup can now hug the top or bottom edge.
+- `sound_volume` config (0-1) with a volume slider in the settings UI.
+  Uses `afplay -v` on macOS and `paplay --volume` on Linux. (Windows'
+  winsound API has no volume control.)
+- Platform adapter unit tests.
+
 ## [0.3.0] - 2026-12-25
 
 ### Added

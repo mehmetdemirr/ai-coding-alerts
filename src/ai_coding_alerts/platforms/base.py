@@ -15,7 +15,7 @@ class Platform:
     def notify(self, title: str, message: str, subtitle: str = "") -> bool:
         return False
 
-    def play_sound(self, category: str, sound_name: str = "") -> bool:
+    def play_sound(self, category: str, sound_name: str = "", volume: float = 1.0) -> bool:
         return False
 
     def popup(

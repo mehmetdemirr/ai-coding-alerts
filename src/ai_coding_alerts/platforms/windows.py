@@ -58,7 +58,8 @@ class WindowsPlatform(Platform):
         result = powershell(full)
         return bool(result is not None and result.returncode == 0)
 
-    def play_sound(self, category: str, sound_name: str = "") -> bool:
+    def play_sound(self, category: str, sound_name: str = "", volume: float = 1.0) -> bool:
+        # winsound has no volume control; the parameter is accepted and ignored.
         # winsound is stdlib on Windows; playing is blocking, so spawn it.
         if sound_name and ("/" in sound_name or "\\" in sound_name or "~" in sound_name):
             from pathlib import Path

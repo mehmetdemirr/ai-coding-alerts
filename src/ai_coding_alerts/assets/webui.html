@@ -136,6 +136,8 @@
   <section>
     <h2>Sounds</h2>
     <div class="desc">Pick a system sound or a file path — mp3, wav, aiff, m4a work on macOS/Linux (wav only on Windows). Upload your own below.</div>
+    <div class="row"><label>Volume<small>Playback volume for all alert sounds</small></label>
+      <input type="range" min="5" max="100" step="5" id="sound_volume" oninput="slid(this,'v-vol','%')" onchange="save()"><span class="val" id="v-vol"></span></div>
     <div class="grid3" id="sound-cards"></div>
     <div class="filedrop" id="filedrop" onclick="document.getElementById('fileinput').click()">
       Drop an audio file here or click to upload
@@ -160,6 +162,12 @@
         <input type="color" id="color-info" onchange="save()" title="info">
         <button class="ghost" style="padding:4px 9px;font-size:11px" onclick="resetColors()">reset</button>
       </div></div>
+    <div class="row"><label>Position<small>Where the popup appears on screen</small></label>
+      <select id="popup_position" onchange="save()">
+        <option value="center">center</option>
+        <option value="top">top</option>
+        <option value="bottom">bottom</option>
+      </select></div>
     <div class="row"><label>All screens<small>Mirror the popup on every display</small></label>
       <span class="switch"><input type="checkbox" id="popup_all_screens" onchange="save()"><span class="slider-t"></span></span></div>
     <div class="row"><label>Button text<small>Empty = default “OK”</small></label>
@@ -255,6 +263,9 @@ async function load() {
   for (const cat of ["attention","complete","info"]) {
     document.getElementById("color-"+cat).value = colors[cat] || DEFAULT_COLORS[cat];
   }
+  document.getElementById("popup_position").value = c.popup_position || "center";
+  document.getElementById("sound_volume").value = Math.round((c.sound_volume ?? 1.0) * 100);
+  document.getElementById("v-vol").textContent = Math.round((c.sound_volume ?? 1.0) * 100) + "%";
   document.getElementById("popup_button").value = c.popup_button || "";
   document.getElementById("popup_hint").value = c.popup_hint || "";
 
@@ -343,6 +354,8 @@ function collect() {
     const v = document.getElementById("color-"+cat).value;
     c.popup_colors[cat] = (v.toLowerCase() === DEFAULT_COLORS[cat]) ? "" : v;
   }
+  c.popup_position = document.getElementById("popup_position").value;
+  c.sound_volume = parseInt(document.getElementById("sound_volume").value) / 100;
   c.popup_button = document.getElementById("popup_button").value;
   c.popup_hint = document.getElementById("popup_hint").value;
   c.sounds = {};

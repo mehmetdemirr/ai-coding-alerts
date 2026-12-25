@@ -49,4 +49,6 @@ def tk_popup_command(
         command += ["--button", str(options["button"])]
     if options.get("hint"):
         command += ["--hint", str(options["hint"])]
+    if options.get("position") and options["position"] != "center":
+        command += ["--position", str(options["position"])]
     return command
