@@ -1,0 +1,128 @@
+"""Windows alert backend: PowerShell toast notifications, winsound, tkinter popup.
+
+Windows support is experimental: hook execution depends on how each agent
+invokes shell commands on Windows. The alert channels themselves are
+best-effort and degrade gracefully.
+"""
+
+from __future__ import annotations
+
+import time
+
+from .. import config as cfg
+from .base import Platform, spawn_detached
+from .tkpopup import tk_popup_command
+
+def powershell(script: str, timeout: float = 5.0):
+    import subprocess
+
+    for binary in ("powershell.exe", "pwsh.exe", "powershell", "pwsh"):
+        try:
+            return subprocess.run(
+                [binary, "-NoProfile", "-NonInteractive", "-Command", script],
+                capture_output=True,
+                timeout=timeout,
+                check=False,
+            )
+        except FileNotFoundError:
+            continue
+        except Exception:
+            return None
+    return None
+
+
+class WindowsPlatform(Platform):
+    name = "windows"
+
+    def notify(self, title: str, message: str, subtitle: str = "") -> bool:
+        body = message if not subtitle else f"{subtitle} - {message}"
+        def esc(text: str) -> str:
+            return text.replace("`", "``").replace('"', '`"').replace("$", "`$")
+
+        command = ps + f'\n$Title = "{esc(title)}"\n$Message = "{esc(body)}"\n'
+        full = (
+            "[Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType = WindowsRuntime] | Out-Null\n"
+            f'$Title = "{esc(title)}"\n'
+            f'$Message = "{esc(body)}"\n'
+            "$template = [Windows.UI.Notifications.ToastTemplateType]::ToastText02\n"
+            "$xml = [Windows.UI.Notifications.ToastNotificationManager]::GetTemplateContent($template)\n"
+            "$nodes = $xml.GetElementsByTagName('text')\n"
+            "$nodes.Item(0).AppendChild($xml.CreateTextNode($Title)) | Out-Null\n"
+            "$nodes.Item(1).AppendChild($xml.CreateTextNode($Message)) | Out-Null\n"
+            "$toast = [Windows.UI.Notifications.ToastNotification]::new($xml)\n"
+            "$notifier = [Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier('AI Coding Alerts')\n"
+            "$notifier.Show($toast)\n"
+        )
+        result = powershell(full)
+        return bool(result is not None and result.returncode == 0)
+
+    def play_sound(self, category: str, sound_name: str = "") -> bool:
+        # winsound is stdlib on Windows; playing is blocking, so spawn it.
+        alias = {
+            "attention": "SystemExclamation",
+            "complete": "SystemAsterisk",
+            "info": "SystemDefault",
+        }.get(category, "SystemDefault")
+        code = (
+            "import winsound,time;"
+            f"winsound.PlaySound('{alias}',winsound.SND_ALIAS);"
+        )
+        try:
+            import sys
+
+            spawn_detached([sys.executable, "-c", code])
+            return True
+        except Exception:
+            return False
+
+    def popup(
+        self,
+        category: str,
+        title: str,
+        message: str,
+        subtitle: str,
+        duration: float,
+        all_screens: bool,
+    ) -> bool:
+        command = tk_popup_command(category, title, message, subtitle, duration)
+        if command is None:
+            return False
+        try:
+            self.stop_popup()
+            process = spawn_detached(command)
+            time.sleep(0.25)
+            if process.poll() is not None:
+                return False
+            try:
+                cfg.popup_pid_path().write_text(str(process.pid))
+            except Exception:
+                pass
+            return True
+        except Exception:
+            return False
+
+    def stop_popup(self) -> None:
+        pid_path = cfg.popup_pid_path()
+        try:
+            pid = int(pid_path.read_text().strip())
+        except Exception:
+            return
+        try:
+            import subprocess
+
+            subprocess.run(
+                ["taskkill", "/PID", str(pid), "/F"],
+                capture_output=True,
+                timeout=2,
+                check=False,
+            )
+        except Exception:
+            pass
+
+    def frontmost_app(self) -> str:
+        # Reliable foreground-window detection requires Win32 interop;
+        # skipped for now, so frontmost suppression stays inactive on Windows.
+        return ""
+
+    def activate_app(self, app_name: str) -> bool:
+        return False

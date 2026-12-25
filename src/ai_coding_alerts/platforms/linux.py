@@ -1,0 +1,173 @@
+"""Linux alert backend: notify-send, paplay/aplay, zenity/yad or tkinter popup.
+
+Best-effort: desktop Linux environments vary a lot. Anything missing simply
+falls back to the next channel; `ai-alerts doctor` reports what was found.
+"""
+
+from __future__ import annotations
+
+import shutil
+import subprocess
+import time
+from pathlib import Path
+
+from .. import config as cfg
+from .base import Platform, spawn_detached
+from .tkpopup import tk_popup_command
+
+SOUND_FILES = {
+    "attention": "/usr/share/sounds/freedesktop/stereo/dialog-warning.oga",
+    "complete": "/usr/share/sounds/freedesktop/stereo/complete.oga",
+    "info": "/usr/share/sounds/freedesktop/stereo/message.oga",
+}
+
+
+class LinuxPlatform(Platform):
+    name = "linux"
+
+    def notify(self, title: str, message: str, subtitle: str = "") -> bool:
+        binary = shutil.which("notify-send")
+        if not binary:
+            return False
+        body = message if not subtitle else f"{subtitle} — {message}"
+        try:
+            spawn_detached(
+                [
+                    binary,
+                    "--app-name=AI Coding Alerts",
+                    "--urgency=critical",
+                    title,
+                    body,
+                ]
+            )
+            return True
+        except Exception:
+            return False
+
+    def play_sound(self, category: str, sound_name: str = "") -> bool:
+        path = Path(SOUND_FILES.get(category, SOUND_FILES["info"]))
+        return self._play_file(path) or self._bell()
+
+    def _play_file(self, path: Path) -> bool:
+        if not path.exists():
+            return False
+        for player in ("paplay", "aplay", "pw-play"):
+            binary = shutil.which(player)
+            if not binary:
+                continue
+            try:
+                spawn_detached([binary, str(path)])
+                return True
+            except Exception:
+                continue
+        return False
+
+    def _bell(self) -> bool:
+        try:
+            spawn_detached(["sh", "-c", "printf '\\a'"])
+            return True
+        except Exception:
+            return False
+
+    def popup(
+        self,
+        category: str,
+        title: str,
+        message: str,
+        subtitle: str,
+        duration: float,
+        all_screens: bool,
+    ) -> bool:
+        command = self._zenity_command(category, title, message, subtitle, duration)
+        if command is None:
+            command = tk_popup_command(category, title, message, subtitle, duration)
+        if command is None:
+            return False
+        try:
+            self._stop_existing_popup()
+            process = spawn_detached(command)
+            time.sleep(0.25)
+            if process.poll() is not None:
+                return False
+            try:
+                cfg.popup_pid_path().write_text(str(process.pid))
+            except Exception:
+                pass
+            return True
+        except Exception:
+            return False
+
+    def _zenity_command(self, category, title, message, subtitle, duration):
+        binary = shutil.which("zenity")
+        if not binary:
+            return None
+        body = message if not subtitle else f"{subtitle} — {message}"
+        kind = "warning" if category == "attention" else "info"
+        command = [
+            binary,
+            f"--{kind}",
+            "--title", title,
+            "--text", f"{title}\n\n{body}",
+            "--width", "640",
+        ]
+        if duration and duration > 0:
+            # zenity has no auto-close; wrap with timeout.
+            return ["timeout", str(max(1, int(duration))), *command]
+        return command
+
+    def stop_popup(self) -> None:
+        self._stop_existing_popup()
+
+    def _stop_existing_popup(self) -> None:
+        pid_path = cfg.popup_pid_path()
+        try:
+            pid = int(pid_path.read_text().strip())
+        except Exception:
+            return
+        try:
+            import os
+            import signal
+
+            os.kill(pid, signal.SIGTERM)
+            time.sleep(0.1)
+        except Exception:
+            pass
+
+    def frontmost_app(self) -> str:
+        xdotool = shutil.which("xdotool")
+        if not xdotool:
+            return ""
+        try:
+            result = subprocess.run(
+                [xdotool, "getactivewindow", "getwindowname"],
+                capture_output=True,
+                text=True,
+                timeout=1,
+                check=False,
+            )
+        except Exception:
+            return ""
+        if result.returncode != 0:
+            return ""
+        return result.stdout.strip()
+
+    def activate_app(self, app_name: str) -> bool:
+        wmctrl = shutil.which("wmctrl")
+        if not wmctrl or not app_name:
+            return False
+        try:
+            result = subprocess.run(
+                [wmctrl, "-a", app_name],
+                capture_output=True,
+                timeout=2,
+                check=False,
+            )
+            return result.returncode == 0
+        except Exception:
+            return False
+
+    def capabilities(self):
+        caps = super().capabilities()
+        for tool in ("notify-send", "zenity", "paplay", "xdotool", "wmctrl"):
+            caps[tool] = bool(shutil.which(tool))
+        return caps

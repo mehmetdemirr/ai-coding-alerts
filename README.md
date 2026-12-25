@@ -1,0 +1,194 @@
+# AI Coding Alerts
+
+Never miss your AI coding agent again. **ai-coding-alerts** fires a sound, a
+large always-on-top popup and a system notification whenever your agent
+**needs permission/input** or **finishes a response** — even when you are on
+another desktop Space, in a full-screen app, or in a completely different
+window.
+
+Works with **[Devin](https://devin.ai)**, **[Claude Code](https://claude.com/claude-code)**
+and **[Codex CLI](https://github.com/openai/codex)** — all three at once, from
+a single shared engine. IDE-independent: everything happens at the OS level
+through the agents' native lifecycle hooks.
+
+```
+┌────────────────────────────────────────────────────────────┐
+│  Claude needs permission                              [OK] │
+│  my-project                                                │
+│                                                            │
+│  Approval required for Bash                                │
+│                                                            │
+│  Click or press Esc to dismiss                             │
+└────────────────────────────────────────────────────────────┘
+   orange accent = attention · green = finished · blue = info
+```
+
+## Why
+
+AI coding agents regularly pause for minutes while you alt-tab away — then
+sit idle waiting for a permission answer you never noticed. This tool makes
+that impossible to miss:
+
+| Event | Sound | Large popup | Notification |
+|---|---|---|---|
+| Agent needs permission / input | attention sound | sticky — stays until dismissed | yes |
+| Agent finishes (Stop) | completion sound | auto-closes after 6 s | yes |
+
+- **Cross-Space & full-screen aware on macOS** — native Swift popup at
+  screen-saver window level with `canJoinAllSpaces`, shown on the display
+  your mouse is on (or every display with `popup_all_screens`).
+- **Never spammy** — skipped when you are already looking at the agent,
+  deduplicated, snoozable.
+- **Never blocks the agent** — hooks detach instantly and fire in the
+  background.
+- **Privacy first** — alert contents never include your code, commands or
+  assistant text (`include_details` is off by default), anything logged is
+  secret-redacted, and all data stays in a local directory with `0700`
+  permissions.
+
+## Install
+
+### curl (macOS / Linux)
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/mehmetdemirr/ai-coding-alerts/main/install.sh | sh
+```
+
+The installer prefers [pipx](https://pipx.pypa.io) and otherwise uses a
+private venv in `~/.local/share/ai-coding-alerts` — it never touches your
+system Python. After installing the CLI it runs `ai-alerts install`, which
+registers hooks in every detected agent config.
+
+### pipx / pip (any platform, incl. Windows)
+
+```sh
+pipx install git+https://github.com/mehmetdemirr/ai-coding-alerts.git
+ai-alerts install
+```
+
+Requires Python 3.9+. Zero runtime dependencies — stdlib only.
+
+### What the installer does
+
+`ai-alerts install` is **idempotent and non-destructive**:
+
+- Detects Devin (`~/.config/devin/config.json`), Claude Code
+  (`~/.claude/settings.json`) and Codex (`~/.codex/hooks.json`) — or use
+  `ai-alerts install --tools claude` to choose.
+- Merges hook entries into your existing config; every other key is preserved.
+- Replaces only hooks previously installed by this tool.
+- Writes a timestamped backup of every config it touches into
+  `~/.config/ai-coding-alerts/backups/`.
+- On macOS, compiles the native Swift popup helper when `swiftc` (Xcode
+  Command Line Tools) is available; otherwise falls back to a tkinter popup.
+
+Then: **start a new agent session** — hooks are loaded when the agent starts.
+On Codex, approve the hooks once via its `/hooks` review flow.
+
+## Usage
+
+```sh
+ai-alerts test permission     # fire a test permission alert
+ai-alerts test complete       # fire a test completion alert
+ai-alerts status              # config + hook installation status
+ai-alerts doctor              # diagnose platform capabilities
+ai-alerts snooze 15           # mute everything for 15 minutes
+ai-alerts unsnooze
+ai-alerts history 20          # recent alert log
+ai-alerts config              # print config file
+ai-alerts config popup false  # disable the big popup
+```
+
+## Configuration
+
+Config lives in `~/.config/ai-coding-alerts/config.json`
+(`%APPDATA%\ai-coding-alerts` on Windows). Defaults:
+
+```json
+{
+  "sound": true,
+  "notifications": true,
+  "popup": true,
+  "popup_all_screens": false,
+  "popup_replaces_notification": false,
+  "popup_durations": { "attention": 0, "complete": 6, "info": 8 },
+  "suppress_when_frontmost": true,
+  "focus_attention": true,
+  "focus_complete": false,
+  "dedupe_seconds": 2,
+  "include_details": false
+}
+```
+
+Highlights:
+
+- `popup_durations.attention: 0` — permission popups stay until you dismiss
+  them. Any positive number is seconds.
+- `popup_all_screens` — mirror the popup onto every connected display.
+- `focus_attention` — activate the agent's app when it needs input. If the
+  space-switch annoys you, turn it off: the popup already comes to you.
+- `suppress_when_frontmost` — skip alerts while you are already looking at
+  the agent window.
+- `include_details` — when `true`, alert messages include redacted command /
+  response snippets. Off by default for privacy.
+- `messages` — override any title/message template for localization, e.g.
+  `{ "messages": { "complete_title": "{label} bitirdi" } }`.
+- `sounds` — macOS sound names per category (`Ping`, `Glass`, `Pop`, `Hero`…).
+
+## Platform support
+
+| Channel | macOS | Linux | Windows |
+|---|---|---|---|
+| Sound | `afplay` system sounds | `paplay`/`aplay` freedesktop sounds, bell fallback | `winsound` system aliases |
+| Notification | native via osascript | `notify-send` (critical urgency) | WinRT toast via PowerShell |
+| Big popup | native Swift/AppKit (Spaces-aware) | `zenity` or tkinter fallback | tkinter |
+| Frontmost-app suppression | yes | X11 via `xdotool` (best effort) | not yet |
+
+Linux and Windows are best-effort community-supported targets; macOS is the
+primary battle-tested platform. `ai-alerts doctor` shows exactly which
+channels are available on your machine. On Linux, install `zenity` for the
+best popup experience (the tkinter fallback needs `python3-tk`).
+
+## How it works
+
+Each agent exposes lifecycle hooks executed as shell commands:
+
+- **Devin** — `PermissionRequest`, `Stop` (`~/.config/devin/config.json`)
+- **Claude Code** — `PermissionRequest`, `Notification` (input/elicitation/quota
+  events), `Stop` (`~/.claude/settings.json`)
+- **Codex** — `PermissionRequest`, `Stop` (`~/.codex/hooks.json`)
+
+The hook pipes a JSON payload into `ai-alerts hook <tool> <event>`, which
+normalizes it, applies dedupe/snooze/frontmost suppression and fires the
+platform's sound + popup + notification. Everything is logged as JSON lines
+to `alerts.log`.
+
+Note: Devin also imports Claude Code hooks by design — the engine detects
+re-entrant hook invocations and drops them, so you never get duplicate or
+mislabeled alerts.
+
+## Uninstall
+
+```sh
+ai-alerts uninstall     # removes only this tool's hooks, keeps backups
+pipx uninstall ai-coding-alerts    # or: rm -rf ~/.local/share/ai-coding-alerts
+```
+
+Your original configs are restorable from
+`~/.config/ai-coding-alerts/backups/`.
+
+## Caveats
+
+- Hooks load at agent startup — already-running sessions keep their old
+  behavior until restarted.
+- Codex requires trusting new hooks once (`/hooks` inside codex).
+- If you run agents with a bypass/never-ask permission mode, permission
+  alerts are rare by definition; completion alerts still fire.
+- Terminal focus for CLI agents is inferred from `TERM_PROGRAM`; with many
+  terminal windows open the frontmost-app suppression can occasionally guess
+  wrong — set `suppress_when_frontmost` to `false` if you prefer always
+  alerting.
+
+## License
+
+[MIT](LICENSE)
