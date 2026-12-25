@@ -8,7 +8,7 @@ import sys
 import time
 from pathlib import Path
 
-from . import __version__, config as cfg, engine, installer
+from . import __version__, config as cfg, engine, installer, webui
 from .platforms import get_platform
 
 
@@ -167,6 +167,10 @@ def cmd_config(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_ui(args: argparse.Namespace) -> int:
+    return webui.serve(open_browser=not args.no_browser)
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="ai-alerts",
@@ -213,6 +217,10 @@ def build_parser() -> argparse.ArgumentParser:
     p_config.add_argument("key", nargs="?", default=None)
     p_config.add_argument("value", nargs="?", default=None)
     p_config.set_defaults(func=cmd_config)
+
+    p_ui = sub.add_parser("ui", help="open the browser-based settings panel")
+    p_ui.add_argument("--no-browser", action="store_true", help="do not open the browser automatically")
+    p_ui.set_defaults(func=cmd_ui)
 
     return parser
 

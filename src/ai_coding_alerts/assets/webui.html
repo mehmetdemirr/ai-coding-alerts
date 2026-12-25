@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Coding Alerts — Settings</title>
+<style>
+  :root {
+    --bg: #1c1c1e; --card: #2c2c2e; --card2: #3a3a3c; --text: #f2f2f7;
+    --muted: #98989d; --accent: #ff9f0a; --green: #30d158; --blue: #0a84ff;
+    --red: #ff453a; --border: #48484a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg); color: var(--text);
+    font: 14px/1.5 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
+    padding-bottom: 60px;
+  }
+  header {
+    padding: 22px 28px 14px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap;
+    position: sticky; top: 0; background: var(--bg); z-index: 10;
+  }
+  header h1 { font-size: 20px; font-weight: 700; }
+  header .version { color: var(--muted); font-size: 13px; }
+  header .spacer { flex: 1; }
+  main { max-width: 860px; margin: 0 auto; padding: 20px; }
+  section {
+    background: var(--card); border-radius: 14px; padding: 20px 22px;
+    margin-bottom: 18px;
+  }
+  section h2 { font-size: 16px; margin-bottom: 4px; }
+  section .desc { color: var(--muted); font-size: 12.5px; margin-bottom: 14px; }
+  .row {
+    display: flex; align-items: center; gap: 12px;
+    padding: 9px 0; border-top: 1px solid rgba(255,255,255,.06);
+  }
+  .row:first-of-type { border-top: none; }
+  .row label { flex: 1; }
+  .row label small { display: block; color: var(--muted); font-size: 11.5px; }
+  .row input[type=range] { width: 150px; }
+  .row .val { width: 44px; text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
+  input[type=text], select {
+    background: var(--card2); color: var(--text); border: 1px solid var(--border);
+    border-radius: 8px; padding: 6px 10px; font-size: 13px; min-width: 170px;
+  }
+  input[type=color] {
+    width: 42px; height: 30px; border: 1px solid var(--border); border-radius: 8px;
+    background: var(--card2); padding: 2px; cursor: pointer;
+  }
+  button {
+    background: var(--blue); color: #fff; border: none; border-radius: 8px;
+    padding: 7px 14px; font-size: 13px; font-weight: 600; cursor: pointer;
+  }
+  button.ghost { background: var(--card2); color: var(--text); border: 1px solid var(--border); }
+  button.warn { background: var(--card2); color: var(--red); border: 1px solid var(--border); }
+  button:hover { filter: brightness(1.12); }
+  .switch { position: relative; width: 46px; height: 27px; flex-shrink: 0; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .slider-t {
+    position: absolute; inset: 0; border-radius: 27px; background: var(--card2);
+    border: 1px solid var(--border); transition: .2s; cursor: pointer;
+  }
+  .slider-t:before {
+    content: ""; position: absolute; width: 21px; height: 21px; left: 2px; top: 2px;
+    background: #fff; border-radius: 50%; transition: .2s;
+  }
+  .switch input:checked + .slider-t { background: var(--green); border-color: var(--green); }
+  .switch input:checked + .slider-t:before { transform: translateX(19px); }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .cat-card { background: var(--card2); border-radius: 10px; padding: 12px; }
+  .cat-card h3 { font-size: 13px; margin-bottom: 8px; display: flex; align-items: center; gap: 7px; }
+  .cat-card .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .cat-card select, .cat-card input { width: 100%; min-width: 0; margin-bottom: 7px; }
+  .cat-card .btnrow { display: flex; gap: 6px; }
+  .cat-card button { flex: 1; padding: 5px 8px; font-size: 12px; }
+  .badges { display: flex; gap: 8px; flex-wrap: wrap; }
+  .badge {
+    background: var(--card2); border-radius: 8px; padding: 6px 11px; font-size: 12.5px;
+    display: flex; align-items: center; gap: 7px;
+  }
+  .badge .dot { width: 8px; height: 8px; border-radius: 50%; }
+  .ok { background: var(--green); } .no { background: var(--red); }
+  .toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+    background: var(--green); color: #fff; padding: 10px 22px; border-radius: 10px;
+    font-weight: 600; opacity: 0; transition: opacity .25s; pointer-events: none; z-index: 50;
+  }
+  .toast.show { opacity: 1; }
+  .toast.error { background: var(--red); }
+  details { margin-top: 6px; }
+  summary { cursor: pointer; color: var(--muted); font-size: 12.5px; padding: 4px 0; }
+  .mono { font-family: ui-monospace, monospace; font-size: 12px; }
+  .filedrop {
+    border: 1.5px dashed var(--border); border-radius: 10px; padding: 13px;
+    text-align: center; color: var(--muted); font-size: 12.5px; cursor: pointer;
+    transition: border-color .2s;
+  }
+  .filedrop:hover, .filedrop.over { border-color: var(--blue); color: var(--text); }
+  input[type=file] { display: none; }
+  .snooze-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  #snooze-state { color: var(--muted); font-size: 12.5px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>AI Coding Alerts</h1>
+  <span class="version" id="version">…</span>
+  <span class="spacer"></span>
+  <div class="snooze-row">
+    <span id="snooze-state"></span>
+    <button class="ghost" onclick="snooze(15)">Snooze 15m</button>
+    <button class="ghost" onclick="snooze(60)">1h</button>
+    <button class="ghost" onclick="unsnooze()">Unsnooze</button>
+  </div>
+</header>
+<main>
+  <section>
+    <h2>Status</h2>
+    <div class="desc">Hook installation per agent — alerts fire in new sessions only.</div>
+    <div class="badges" id="hook-badges"></div>
+  </section>
+
+  <section>
+    <h2>General</h2>
+    <div class="row"><label>Enabled<small>Master switch for all alerts</small></label>
+      <span class="switch"><input type="checkbox" id="enabled" onchange="save()"><span class="slider-t"></span></span></div>
+    <div class="row"><label>Sound<small>Play category sounds</small></label>
+      <span class="switch"><input type="checkbox" id="sound" onchange="save()"><span class="slider-t"></span></span></div>
+    <div class="row"><label>Notifications<small>System notification alongside the popup</small></label>
+      <span class="switch"><input type="checkbox" id="notifications" onchange="save()"><span class="slider-t"></span></span></div>
+    <div class="row"><label>Big popup<small>The large always-on-top overlay</small></label>
+      <span class="switch"><input type="checkbox" id="popup" onchange="save()"><span class="slider-t"></span></span></div>
+  </section>
+
+  <section>
+    <h2>Sounds</h2>
+    <div class="desc">Pick a system sound or a file path — mp3, wav, aiff, m4a work on macOS/Linux (wav only on Windows). Upload your own below.</div>
+    <div class="grid3" id="sound-cards"></div>
+    <div class="filedrop" id="filedrop" onclick="document.getElementById('fileinput').click()">
+      Drop an audio file here or click to upload
+      <input type="file" id="fileinput" accept="audio/*,.mp3,.wav,.aiff,.m4a,.ogg" onchange="uploadSound(this.files[0])">
+    </div>
+  </section>
+
+  <section>
+    <h2>Popup</h2>
+    <div class="row"><label>Attention duration<small>0 = stays until dismissed</small></label>
+      <input type="range" min="0" max="30" step="1" id="dur-attention" oninput="slid(this,'v-dur-attention','s')" onchange="save()"><span class="val" id="v-dur-attention"></span></div>
+    <div class="row"><label>Complete duration<small>Auto-close after N seconds</small></label>
+      <input type="range" min="1" max="30" step="1" id="dur-complete" oninput="slid(this,'v-dur-complete','s')" onchange="save()"><span class="val" id="v-dur-complete"></span></div>
+    <div class="row"><label>Width<small>Popup width in points</small></label>
+      <input type="range" min="400" max="1200" step="20" id="size-width" oninput="slid(this,'v-size-width','px')" onchange="save()"><span class="val" id="v-size-width"></span></div>
+    <div class="row"><label>Height<small>Popup height in points</small></label>
+      <input type="range" min="150" max="500" step="10" id="size-height" oninput="slid(this,'v-size-height','px')" onchange="save()"><span class="val" id="v-size-height"></span></div>
+    <div class="row"><label>Accent colors<small>Per category — reset uses the default</small></label>
+      <div style="display:flex;gap:8px;align-items:center">
+        <input type="color" id="color-attention" onchange="save()" title="attention">
+        <input type="color" id="color-complete" onchange="save()" title="complete">
+        <input type="color" id="color-info" onchange="save()" title="info">
+        <button class="ghost" style="padding:4px 9px;font-size:11px" onclick="resetColors()">reset</button>
+      </div></div>
+    <div class="row"><label>All screens<small>Mirror the popup on every display</small></label>
+      <span class="switch"><input type="checkbox" id="popup_all_screens" onchange="save()"><span class="slider-t"></span></span></div>
+    <div class="row"><label>Button text<small>Empty = default “OK”</small></label>
+      <input type="text" id="popup_button" placeholder="OK" onchange="save()"></div>
+    <div class="row"><label>Hint text<small>Empty = default dismiss hint</small></label>
+      <input type="text" id="popup_hint" placeholder="Click or press Esc to dismiss" onchange="save()"></div>
+    <div class="row"><label></label>
+      <button onclick="test('permission')">Preview permission popup</button>
+      <button class="ghost" onclick="test('complete')">Preview complete popup</button></div>
+  </section>
+
+  <section>
+    <h2>Behavior</h2>
+    <div class="row"><label>Focus app on attention<small>Activate the agent’s app when it needs you</small></label>
+      <span class="switch"><input type="checkbox" id="focus_attention" onchange="save()"><span class="slider-t"></span></span></div>
+    <div class="row"><label>Focus app on complete<small>Activate the agent’s app when it finishes</small></label>
+      <span class="switch"><input type="checkbox" id="focus_complete" onchange="save()"><span class="slider-t"></span></span></div>
+    <div class="row"><label>Suppress when frontmost<small>Skip alerts while you are already looking at the agent</small></label>
+      <span class="switch"><input type="checkbox" id="suppress_when_frontmost" onchange="save()"><span class="slider-t"></span></span></div>
+    <div class="row"><label>Include details<small>Show redacted command/response snippets in alerts (privacy-sensitive)</small></label>
+      <span class="switch"><input type="checkbox" id="include_details" onchange="save()"><span class="slider-t"></span></span></div>
+    <div class="row"><label>Dedupe window<small>Ignore repeat alerts within N seconds</small></label>
+      <input type="range" min="0" max="15" step="1" id="dedupe_seconds" oninput="slid(this,'v-dedupe','s')" onchange="save()"><span class="val" id="v-dedupe"></span></div>
+  </section>
+
+  <section>
+    <h2>Messages</h2>
+    <div class="desc">Customize alert texts. Placeholders: <span class="mono">{label}</span> <span class="mono">{tool_name}</span> <span class="mono">{project}</span></div>
+    <div id="message-inputs"></div>
+  </section>
+
+  <section>
+    <h2>Test</h2>
+    <div class="desc">Fire real alerts exactly as the agents would trigger them.</div>
+    <div class="row"><label></label>
+      <button onclick="test('permission')">Test permission alert</button>
+      <button class="ghost" onclick="test('complete')">Test completion alert</button></div>
+    <div class="row"><label>Config file<small>Raw location on disk</small></label>
+      <span class="mono" id="config-path"></span></div>
+  </section>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+const TOKEN = location.pathname.split("/")[1];
+let state = null;
+
+const MESSAGE_KEYS = [
+  ["attention_permission_title", "Permission title"],
+  ["attention_permission_message", "Permission message"],
+  ["attention_input_title", "Input-needed title"],
+  ["attention_input_message", "Input-needed message"],
+  ["complete_title", "Complete title"],
+  ["complete_message", "Complete message"],
+];
+const DEFAULT_COLORS = { attention: "#ff9f0a", complete: "#30d158", info: "#0a84ff" };
+
+function api(path, opts) {
+  return fetch(`/${TOKEN}/api${path}`, opts).then(r => r.json());
+}
+function toast(msg, error) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.className = "toast show" + (error ? " error" : "");
+  setTimeout(() => t.className = "toast", 1800);
+}
+function slid(input, valId, unit) {
+  document.getElementById(valId).textContent = input.value + (unit === "s" ? "s" : "");
+}
+
+async function load() {
+  state = await api("/state");
+  const c = state.config;
+  document.getElementById("version").textContent = "v" + state.version + " · " + state.platform;
+  document.getElementById("config-path").textContent = state.config_path;
+
+  for (const key of ["enabled","sound","notifications","popup","focus_attention","focus_complete","suppress_when_frontmost","include_details","popup_all_screens"]) {
+    document.getElementById(key).checked = !!c[key];
+  }
+  const durs = c.popup_durations || {};
+  document.getElementById("dur-attention").value = durs.attention ?? 0;
+  document.getElementById("dur-complete").value = durs.complete ?? 6;
+  document.getElementById("dedupe_seconds").value = c.dedupe_seconds ?? 2;
+  for (const [id, val] of [["dur-attention","v-dur-attention"],["dur-complete","v-dur-complete"],["dedupe_seconds","v-dedupe"]]) {
+    slid(document.getElementById(id), val, "s");
+  }
+  const size = c.popup_size || {};
+  document.getElementById("size-width").value = size.width ?? 640;
+  document.getElementById("size-height").value = size.height ?? 230;
+  document.getElementById("v-size-width").textContent = size.width ?? 640;
+  document.getElementById("v-size-height").textContent = size.height ?? 230;
+  const colors = c.popup_colors || {};
+  for (const cat of ["attention","complete","info"]) {
+    document.getElementById("color-"+cat).value = colors[cat] || DEFAULT_COLORS[cat];
+  }
+  document.getElementById("popup_button").value = c.popup_button || "";
+  document.getElementById("popup_hint").value = c.popup_hint || "";
+
+  renderSounds(c);
+  renderHooks();
+  renderMessages(c);
+  refreshSnooze();
+}
+
+function renderSounds(c) {
+  const cats = [["attention","#ff9f0a"],["complete","#30d158"],["info","#0a84ff"]];
+  const wrap = document.getElementById("sound-cards");
+  wrap.innerHTML = "";
+  for (const [cat, color] of cats) {
+    const div = document.createElement("div");
+    div.className = "cat-card";
+    const sounds = state.sounds;
+    const options = [];
+    for (const name of sounds.system) options.push(`<option value="${name}">${name} (system)</option>`);
+    for (const f of sounds.user) options.push(`<option value="${f.path}">${f.name} (uploaded)</option>`);
+    const current = (c.sounds||{})[cat] || "";
+    const isCustom = current && !options.some(o => o.includes(`value="${current}"`));
+    div.innerHTML = `<h3><span class="dot" style="background:${color}"></span>${cat}</h3>
+      <select id="snd-${cat}" onchange="save()">
+        ${options}
+        ${isCustom ? `<option value="${current}">${current} (path)</option>` : ""}
+      </select>
+      <input type="text" id="sndpath-${cat}" placeholder="or custom file path…" value="${isCustom ? current : ""}" onchange="customPath('${cat}')">
+      <div class="btnrow">
+        <button class="ghost" onclick="previewSound('${cat}')">▶ play</button>
+      </div>`;
+    wrap.appendChild(div);
+    const sel = document.getElementById("snd-"+cat);
+    if (!isCustom) {
+      let found = false;
+      for (const o of sel.options) if (o.value === current) found = true;
+      if (found) sel.value = current;
+      else sel.selectedIndex = 0;
+    } else sel.value = current;
+  }
+}
+
+function renderHooks() {
+  const wrap = document.getElementById("hook-badges");
+  wrap.innerHTML = "";
+  for (const [tool, info] of Object.entries(state.hooks)) {
+    const b = document.createElement("span");
+    b.className = "badge";
+    b.innerHTML = `<span class="dot ${info.installed ? "ok" : "no"}"></span>${tool} ${info.installed ? "" : "(not installed)"}`;
+    wrap.appendChild(b);
+  }
+}
+
+function renderMessages(c) {
+  const wrap = document.getElementById("message-inputs");
+  wrap.innerHTML = "";
+  const custom = c.messages || {};
+  const defaults = state.default_messages || {};
+  for (const [key, label] of MESSAGE_KEYS) {
+    const row = document.createElement("div");
+    row.className = "row";
+    row.innerHTML = `<label>${label}<small class="mono">${key}</small></label>
+      <input type="text" id="msg-${key}" data-key="${key}" placeholder="${defaults[key]||""}" value="${custom[key]||""}" onchange="save()" style="min-width:300px">`;
+    wrap.appendChild(row);
+  }
+}
+
+function collect() {
+  const c = {};
+  for (const key of ["enabled","sound","notifications","popup","focus_attention","focus_complete","suppress_when_frontmost","include_details","popup_all_screens"]) {
+    c[key] = document.getElementById(key).checked;
+  }
+  c.popup_durations = {
+    attention: parseFloat(document.getElementById("dur-attention").value),
+    complete: parseFloat(document.getElementById("dur-complete").value),
+    info: 8,
+  };
+  c.dedupe_seconds = parseInt(document.getElementById("dedupe_seconds").value);
+  c.popup_size = {
+    width: parseInt(document.getElementById("size-width").value),
+    height: parseInt(document.getElementById("size-height").value),
+  };
+  c.popup_colors = {};
+  for (const cat of ["attention","complete","info"]) {
+    const v = document.getElementById("color-"+cat).value;
+    c.popup_colors[cat] = (v.toLowerCase() === DEFAULT_COLORS[cat]) ? "" : v;
+  }
+  c.popup_button = document.getElementById("popup_button").value;
+  c.popup_hint = document.getElementById("popup_hint").value;
+  c.sounds = {};
+  for (const cat of ["attention","complete","info"]) {
+    const custom = document.getElementById("sndpath-"+cat);
+    c.sounds[cat] = (custom && custom.value.trim()) ? custom.value.trim() : document.getElementById("snd-"+cat).value;
+  }
+  c.messages = {};
+  document.querySelectorAll("[id^=msg-]").forEach(el => {
+    c.messages[el.dataset.key] = el.value;
+  });
+  return c;
+}
+
+let saveTimer = null;
+function save() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(async () => {
+    const body = collect();
+    const res = await api("/config", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify(body),
+    });
+    if (res.ok) toast("Saved");
+    else toast("Save failed", true);
+  }, 250);
+}
+
+function customPath(cat) { save(); }
+function resetColors() {
+  for (const cat of ["attention","complete","info"]) {
+    document.getElementById("color-"+cat).value = DEFAULT_COLORS[cat];
+  }
+  save();
+}
+
+async function test(kind) {
+  await api("/test/" + kind, {method: "POST"});
+  toast(kind === "permission" ? "Permission alert fired" : "Completion alert fired");
+}
+async function previewSound(cat) {
+  const custom = document.getElementById("sndpath-"+cat);
+  const val = (custom && custom.value.trim()) ? custom.value.trim() : document.getElementById("snd-"+cat).value;
+  const res = await api("/sound/preview", {
+    method: "POST", headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({sound: val, category: cat}),
+  });
+  if (!res.ok) toast("Could not play sound", true);
+}
+async function snooze(minutes) {
+  await api("/snooze", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({minutes})});
+  toast(`Snoozed ${minutes}m`); refreshSnooze();
+}
+async function unsnooze() {
+  await api("/unsnooze", {method: "POST"});
+  toast("Snooze cleared"); refreshSnooze();
+}
+async function refreshSnooze() {
+  const res = await api("/snooze-state");
+  document.getElementById("snooze-state").textContent = res.remaining > 0
+    ? `snoozed ${Math.ceil(res.remaining/60)}m` : "";
+}
+
+async function uploadSound(file) {
+  if (!file) return;
+  const res = await fetch(`/${TOKEN}/api/sound/upload?name=${encodeURIComponent(file.name)}`, {
+    method: "POST", body: file,
+  }).then(r => r.json());
+  if (res.ok) { toast(`Uploaded ${res.name}`); load(); }
+  else toast(res.error || "Upload failed", true);
+}
+const drop = document.getElementById("filedrop");
+drop.addEventListener("dragover", e => { e.preventDefault(); drop.classList.add("over"); });
+drop.addEventListener("dragleave", () => drop.classList.remove("over"));
+drop.addEventListener("drop", e => {
+  e.preventDefault(); drop.classList.remove("over");
+  if (e.dataTransfer.files.length) uploadSound(e.dataTransfer.files[0]);
+});
+
+load();
+</script>
+</body>
+</html>

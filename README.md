@@ -85,6 +85,7 @@ On Codex, approve the hooks once via its `/hooks` review flow.
 ## Usage
 
 ```sh
+ai-alerts ui                  # open the browser-based settings panel
 ai-alerts test permission     # fire a test permission alert
 ai-alerts test complete       # fire a test completion alert
 ai-alerts status              # config + hook installation status
@@ -97,6 +98,23 @@ ai-alerts config popup false  # disable the big popup
 ai-alerts config popup_colors.attention '"#bf3989"'   # custom accent color
 ai-alerts config sounds.attention "~/Music/siren.mp3" # custom sound file
 ```
+
+## Settings UI
+
+`ai-alerts ui` opens a local settings panel in your browser — no cloud, no
+telemetry, just a token-protected server on `127.0.0.1` that lives as long as
+the command runs:
+
+- **Sound studio** — pick system sounds per category, upload your own audio
+  files (drag & drop), preview them instantly
+- **Popup designer** — accent colors, width/height sliders, durations,
+  button/hint texts, with one-click live previews
+- **Behavior toggles** — focus stealing, frontmost suppression, dedupe,
+  privacy switches
+- **Messages editor** — customize or localize every alert text
+- **Hook status** — see which agents are wired up
+
+Everything saves instantly to the same `config.json` the CLI uses.
 
 ## Configuration
 
