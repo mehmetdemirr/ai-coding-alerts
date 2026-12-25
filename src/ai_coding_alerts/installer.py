@@ -7,8 +7,8 @@ untouched, and a timestamped backup is written before every modification.
 
 from __future__ import annotations
 
+import contextlib
 import json
-import os
 import shutil
 import subprocess
 import sys
@@ -72,7 +72,9 @@ def alerts_binary_command() -> str:
     if found:
         candidates.append(found)
     argv0 = sys.argv[0] if sys.argv and sys.argv[0] else ""
-    if argv0 and "python" not in Path(argv0).name and Path(argv0).exists():
+    # Only trust argv0 when it really is the console script — running via
+    # `python -m` sets argv0 to a package __main__.py path instead.
+    if argv0 and Path(argv0).name.lower().startswith("ai-alerts") and Path(argv0).exists():
         candidates.append(argv0)
     for candidate in candidates:
         try:
@@ -259,10 +261,8 @@ def compile_macos_popup() -> dict[str, Any]:
         return {"compiled": False, "reason": f"error:{exc.__class__.__name__}"}
     if result.returncode != 0 or not target.exists():
         return {"compiled": False, "reason": "compile-failed", "stderr": result.stderr[-300:]}
-    try:
+    with contextlib.suppress(OSError):
         target.chmod(0o700)
-    except OSError:
-        pass
     return {"compiled": True, "path": str(target)}
 
 

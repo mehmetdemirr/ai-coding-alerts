@@ -7,11 +7,13 @@ best-effort and degrade gracefully.
 
 from __future__ import annotations
 
+import contextlib
 import time
 
 from .. import config as cfg
 from .base import Platform, spawn_detached
 from .tkpopup import tk_popup_command
+
 
 def powershell(script: str, timeout: float = 5.0):
     import subprocess
@@ -39,9 +41,9 @@ class WindowsPlatform(Platform):
         def esc(text: str) -> str:
             return text.replace("`", "``").replace('"', '`"').replace("$", "`$")
 
-        command = ps + f'\n$Title = "{esc(title)}"\n$Message = "{esc(body)}"\n'
         full = (
-            "[Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType = WindowsRuntime] | Out-Null\n"
+            "[Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications,\n"
+            " ContentType = WindowsRuntime] | Out-Null\n"
             f'$Title = "{esc(title)}"\n'
             f'$Message = "{esc(body)}"\n'
             "$template = [Windows.UI.Notifications.ToastTemplateType]::ToastText02\n"
@@ -105,10 +107,8 @@ class WindowsPlatform(Platform):
             time.sleep(0.25)
             if process.poll() is not None:
                 return False
-            try:
+            with contextlib.suppress(Exception):
                 cfg.popup_pid_path().write_text(str(process.pid))
-            except Exception:
-                pass
             return True
         except Exception:
             return False

@@ -25,6 +25,9 @@ classifiers = [
 # Zero runtime dependencies: stdlib only, by design.
 dependencies = []
 
+[project.optional-dependencies]
+dev = ["pytest>=7.4", "ruff>=0.4"]
+
 [project.urls]
 Homepage = "https://github.com/mehmetdemirr/ai-coding-alerts"
 Issues = "https://github.com/mehmetdemirr/ai-coding-alerts/issues"
@@ -37,3 +40,21 @@ where = ["src"]
 
 [tool.setuptools.package-data]
 ai_coding_alerts = ["assets/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+target-version = "py39"
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "S", "SIM", "RUF"]
+# BLE001/S110/S112: broad excepts are a deliberate architectural choice —
+# hook executions must never crash or block the calling agent, so alert
+# paths intentionally swallow unexpected errors after best-effort handling.
+ignore = ["BLE001", "S110", "S112", "S101", "S603", "S607"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S310"]

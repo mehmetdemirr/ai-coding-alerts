@@ -8,6 +8,7 @@ CSRF-driven websites cannot reach the API.
 
 from __future__ import annotations
 
+import contextlib
 import json
 import re
 import secrets
@@ -19,7 +20,8 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import parse_qs, unquote, urlparse
 
-from . import __version__, config as cfg, engine, installer
+from . import __version__, engine, installer
+from . import config as cfg
 from .platforms import get_platform
 
 MAX_UPLOAD_BYTES = 15 * 1024 * 1024
@@ -34,6 +36,8 @@ def sounds_dir() -> Path:
 
 def sanitize_filename(name: str) -> str:
     cleaned = re.sub(r"[^A-Za-z0-9._-]+", "_", Path(name).name)
+    cleaned = re.sub(r"_{2,}", "_", cleaned)
+    cleaned = cleaned.replace("_.", ".").strip("_")
     return cleaned[:80] or "sound"
 
 
@@ -140,7 +144,10 @@ def make_handler(state: UIState):
                             "system": list_system_sounds(),
                             "user": list_user_sounds(),
                         },
-                        "hooks": {tool: {"installed": info["installed"], "events": info["events"]} for tool, info in hooks.items()},
+                        "hooks": {
+                            tool: {"installed": info["installed"], "events": info["events"]}
+                            for tool, info in hooks.items()
+                        },
                     }
                 )
                 return
@@ -202,10 +209,8 @@ def make_handler(state: UIState):
                 return
 
             if rest == "/api/unsnooze":
-                try:
+                with contextlib.suppress(FileNotFoundError):
                     cfg.snooze_path().unlink()
-                except FileNotFoundError:
-                    pass
                 self._send_json({"ok": True})
                 return
 
@@ -222,10 +227,8 @@ def make_handler(state: UIState):
                     return
                 target = sounds_dir() / name
                 target.write_bytes(body)
-                try:
+                with contextlib.suppress(OSError):
                     target.chmod(0o600)
-                except OSError:
-                    pass
                 self._send_json({"ok": True, "name": name, "path": str(target)})
                 return
 

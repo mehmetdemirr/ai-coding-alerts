@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import sys
 from pathlib import Path
-from typing import Optional
 
 
 def tk_popup_script() -> Path:
@@ -28,7 +27,7 @@ def tk_popup_command(
     message: str,
     subtitle: str,
     options: dict,
-) -> Optional[list[str]]:
+) -> list[str] | None:
     """Command list for the fallback popup, or None when tkinter is unavailable."""
     script = tk_popup_script()
     if not script.exists():

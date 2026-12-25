@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import contextlib
 import os
 import subprocess
 import time
@@ -107,10 +108,8 @@ class MacOSPlatform(Platform):
             time.sleep(0.25)
             if process.poll() is not None:
                 return False
-            try:
+            with contextlib.suppress(Exception):
                 cfg.popup_pid_path().write_text(str(process.pid))
-            except Exception:
-                pass
             return True
         except Exception:
             return False

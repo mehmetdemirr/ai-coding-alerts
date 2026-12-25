@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import contextlib
 import json
 import os
 import sys
@@ -145,10 +146,8 @@ def save_config(data: dict[str, Any]) -> None:
     path = config_path()
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    try:
+    with contextlib.suppress(OSError):
         path.chmod(0o600)
-    except OSError:
-        pass
 
 
 def ensure_config_exists() -> None:
@@ -179,10 +178,8 @@ def lockdown_permissions() -> None:
     """Best-effort tightening of data-dir permissions on POSIX systems."""
     if sys.platform == "win32":
         return
-    try:
+    with contextlib.suppress(OSError):
         data_dir().chmod(0o700)
-    except OSError:
-        pass
     for path in (config_path(), log_path(), state_path(), snooze_path()):
         try:
             if path.exists():

@@ -6,6 +6,7 @@ falls back to the next channel; `ai-alerts doctor` reports what was found.
 
 from __future__ import annotations
 
+import contextlib
 import shutil
 import subprocess
 import time
@@ -91,10 +92,8 @@ class LinuxPlatform(Platform):
             time.sleep(0.25)
             if process.poll() is not None:
                 return False
-            try:
+            with contextlib.suppress(Exception):
                 cfg.popup_pid_path().write_text(str(process.pid))
-            except Exception:
-                pass
             return True
         except Exception:
             return False

@@ -10,6 +10,7 @@ Esc/Return or the Close button to dismiss.
 from __future__ import annotations
 
 import argparse
+import contextlib
 import sys
 
 COLORS = {
@@ -50,10 +51,8 @@ def main(argv: list[str]) -> int:
     root = tk.Tk()
     root.title(args.title or "AI Coding Alerts")
     root.configure(bg=accent)
-    try:
+    with contextlib.suppress(Exception):
         root.attributes("-topmost", True)
-    except Exception:
-        pass
 
     width, height = max(320, args.width), max(140, args.height)
     screen_w = root.winfo_screenwidth()
@@ -100,10 +99,8 @@ def main(argv: list[str]) -> int:
         ).pack(fill="x", pady=(10, 0))
 
     def close(_event=None) -> None:
-        try:
+        with contextlib.suppress(Exception):
             root.destroy()
-        except Exception:
-            pass
 
     if args.hint:
         tk.Label(

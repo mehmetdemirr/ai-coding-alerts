@@ -275,6 +275,7 @@ function renderSounds(c) {
     const options = [];
     for (const name of sounds.system) options.push(`<option value="${name}">${name} (system)</option>`);
     for (const f of sounds.user) options.push(`<option value="${f.path}">${f.name} (uploaded)</option>`);
+    if (!options.length) options.push(`<option value="">(no sounds found — upload one)</option>`);
     const current = (c.sounds||{})[cat] || "";
     const isCustom = current && !options.some(o => o.includes(`value="${current}"`));
     div.innerHTML = `<h3><span class="dot" style="background:${color}"></span>${cat}</h3>

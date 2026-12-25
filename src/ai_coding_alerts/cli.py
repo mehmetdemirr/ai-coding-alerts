@@ -3,12 +3,14 @@
 from __future__ import annotations
 
 import argparse
+import contextlib
 import json
 import sys
 import time
 from pathlib import Path
 
-from . import __version__, config as cfg, engine, installer, webui
+from . import __version__, engine, installer, webui
+from . import config as cfg
 from .platforms import get_platform
 
 
@@ -24,14 +26,17 @@ def cmd_install(args: argparse.Namespace) -> int:
     for result in results:
         if result.get("tool") == "popup":
             if result.get("compiled"):
-                print(f"  popup     native macOS popup compiled")
+                print("  popup     native macOS popup compiled")
             else:
                 reason = result.get("reason", "")
                 if reason == "not-macos":
                     continue
                 print(f"  popup     native popup skipped ({reason}), tkinter fallback will be used")
             continue
-        print(f"  {result['tool']:<10} hooks: {result['added']} added, {result['removed']} replaced → {result['config']}")
+        print(
+            f"  {result['tool']:<10} hooks: {result['added']} added, "
+            f"{result['removed']} replaced → {result['config']}"
+        )
     print("\nDone. Start a NEW agent session for hooks to load.")
     print("Test with: ai-alerts test permission")
     return 0
@@ -67,10 +72,8 @@ def cmd_snooze(args: argparse.Namespace) -> int:
 
 
 def cmd_unsnooze(_args: argparse.Namespace) -> int:
-    try:
+    with contextlib.suppress(FileNotFoundError):
         cfg.snooze_path().unlink()
-    except FileNotFoundError:
-        pass
     print("Snooze cleared.")
     return 0
 
@@ -92,7 +95,12 @@ def cmd_status(_args: argparse.Namespace) -> int:
     print("Hooks:")
     for tool in installer.TOOL_SPECS:
         status = installer.hooks_status(tool)
-        marker = "installed" if status["installed"] else ("no config" if not status["config_exists"] else "not installed")
+        if status["installed"]:
+            marker = "installed"
+        elif not status["config_exists"]:
+            marker = "no config"
+        else:
+            marker = "not installed"
         events = f" ({', '.join(status['events'])})" if status["events"] else ""
         print(f"  {tool:<8} {marker}{events}")
     return 0
@@ -157,7 +165,7 @@ def cmd_config(args: argparse.Namespace) -> int:
         node = data
         for part in args.key.split("."):
             if not isinstance(node, dict) or part not in node:
-                print(f"(unset)")
+                print("(unset)")
                 return 1
             node = node[part]
         print(json.dumps(node, ensure_ascii=False))
@@ -193,7 +201,9 @@ def build_parser() -> argparse.ArgumentParser:
     p_uninstall.set_defaults(func=cmd_uninstall)
 
     p_test = sub.add_parser("test", help="fire a test alert")
-    p_test.add_argument("kind", nargs="?", default="permission", choices=["permission", "complete", "attention", "input"])
+    p_test.add_argument(
+        "kind", nargs="?", default="permission", choices=["permission", "complete", "attention", "input"]
+    )
     p_test.set_defaults(func=cmd_test)
 
     p_snooze = sub.add_parser("snooze", help="mute alerts for N minutes")
