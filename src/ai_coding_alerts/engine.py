@@ -203,6 +203,7 @@ def read_state() -> dict[str, Any]:
 
 def write_state(state: dict[str, Any]) -> None:
     try:
+        cfg.data_dir().mkdir(parents=True, exist_ok=True)
         cfg.state_path().write_text(json.dumps(state, ensure_ascii=False, indent=2))
     except Exception:
         pass

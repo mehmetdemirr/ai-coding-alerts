@@ -59,6 +59,13 @@ private venv in `~/.local/share/ai-coding-alerts` — it never touches your
 system Python. After installing the CLI it runs `ai-alerts install`, which
 registers hooks in every detected agent config.
 
+If `ai-alerts` is not found afterwards, add the bin directory to your PATH —
+hooks already use absolute paths, this is only for interactive use:
+
+```sh
+echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zshrc && source ~/.zshrc
+```
+
 ### pipx / pip (any platform, incl. Windows)
 
 ```sh
