@@ -1,5 +1,7 @@
 # AI Coding Alerts
 
+[![CI](https://github.com/mehmetdemirr/ai-coding-alerts/actions/workflows/ci.yml/badge.svg)](https://github.com/mehmetdemirr/ai-coding-alerts/actions/workflows/ci.yml)
+
 Never miss your AI coding agent again. **ai-coding-alerts** fires a sound, a
 large always-on-top popup and a system notification whenever your agent
 **needs permission/input** or **finishes a response** — even when you are on
@@ -63,7 +65,7 @@ pipx install git+https://github.com/mehmetdemirr/ai-coding-alerts.git
 ai-alerts install
 ```
 
-Requires Python 3.9+. Zero runtime dependencies — stdlib only.
+Requires Python 3.10+. Zero runtime dependencies — stdlib only.
 
 ### What the installer does
 
@@ -217,6 +219,20 @@ Your original configs are restorable from
   terminal windows open the frontmost-app suppression can occasionally guess
   wrong — set `suppress_when_frontmost` to `false` if you prefer always
   alerting.
+
+## Development
+
+```sh
+git clone https://github.com/mehmetdemirr/ai-coding-alerts.git
+cd ai-coding-alerts
+python3 -m venv .venv && source .venv/bin/activate
+pip install -e ".[dev]"
+python -m pytest        # 59 tests
+ruff check src tests    # lint
+```
+
+CI runs the same checks on macOS, Linux and Windows with Python 3.10/3.13,
+compiles the Swift popup on macOS and verifies the wheel contents.
 
 ## License
 
