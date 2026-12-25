@@ -11,17 +11,7 @@ and **[Codex CLI](https://github.com/openai/codex)** — all three at once, from
 a single shared engine. IDE-independent: everything happens at the OS level
 through the agents' native lifecycle hooks.
 
-```
-┌────────────────────────────────────────────────────────────┐
-│  Claude needs permission                              [OK] │
-│  my-project                                                │
-│                                                            │
-│  Approval required for Bash                                │
-│                                                            │
-│  Click or press Esc to dismiss                             │
-└────────────────────────────────────────────────────────────┘
-   orange accent = attention · green = finished · blue = info
-```
+![Large permission popup on macOS](docs/popup.png)
 
 ## Why
 
