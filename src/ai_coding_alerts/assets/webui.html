@@ -101,6 +101,16 @@
   }
   .filedrop:hover, .filedrop.over { border-color: var(--blue); color: var(--text); }
   input[type=file] { display: none; }
+  .viral-section { margin-top: 16px; border-top: 1px solid rgba(255,255,255,.08); padding-top: 14px; }
+  .viral-section h3 { font-size: 13.5px; margin-bottom: 3px; }
+  .viral-row { display: flex; align-items: center; gap: 7px; padding: 8px 0; border-top: 1px solid rgba(255,255,255,.05); }
+  .viral-row:first-child { border-top: none; }
+  .viral-info { flex: 1; min-width: 0; }
+  .viral-title { font-size: 12.5px; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .viral-meta { color: var(--muted); font-size: 11.5px; }
+  .viral-row a { color: var(--blue); font-size: 11.5px; text-decoration: none; flex-shrink: 0; }
+  .viral-row button { padding: 4px 8px; font-size: 11.5px; flex-shrink: 0; }
+  button:disabled { opacity: .55; cursor: wait; }
   .snooze-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
   #snooze-state { color: var(--muted); font-size: 12.5px; }
 </style>
@@ -152,6 +162,11 @@
     <div class="filedrop" id="filedrop" onclick="document.getElementById('fileinput').click()">
       <span data-i18n="filedrop">Drop an audio file here or click to upload</span>
       <input type="file" id="fileinput" accept="audio/*,.mp3,.wav,.aiff,.m4a,.ogg" onchange="uploadSound(this.files[0])">
+    </div>
+    <div class="viral-section">
+      <h3 data-i18n="viral">Turkish viral sounds</h3>
+      <div class="desc" data-i18n="viral.d">Download only the clips you want. Clips come from their original sources and are not bundled with the app.</div>
+      <div id="viral-list"></div>
     </div>
   </section>
 
@@ -262,6 +277,9 @@ const I18N = {
     "test.perm": "Test permission alert", "test.comp": "Test completion alert",
     "configfile": "Config file", "configfile.d": "Raw location on disk",
     "cat.attention": "attention", "cat.complete": "complete", "cat.info": "info",
+    "viral": "Turkish viral sounds", "viral.d": "Download only the clips you want. Clips come from their original sources and are not bundled with the app.",
+    "viral.download": "download", "viral.downloading": "downloading…", "viral.downloaded": "downloaded",
+    "viral.use": "use", "viral.source": "source",
     "snd.system": "system", "snd.uploaded": "uploaded", "snd.none": "(no sounds found — upload one)",
     "snd.custompath": "or custom file path…", "snd.play": "▶ play",
     "notinstalled": "(not installed)",
@@ -273,6 +291,8 @@ const I18N = {
     "toast.nosound": "Could not play sound",
     "toast.snoozed": "Snoozed {m}m", "toast.unsnooze": "Snooze cleared",
     "toast.uploaded": "Uploaded {n}", "toast.uploadfail": "Upload failed",
+    "toast.viraldownloaded": "Downloaded {n}", "toast.viralfail": "Viral sound download failed",
+    "toast.viraluse": "Assigned to {c}",
     "snooze.state": "{m}m left",
   },
   tr: {
@@ -311,6 +331,9 @@ const I18N = {
     "test.perm": "İzin alert'ini test et", "test.comp": "Bitiş alert'ini test et",
     "configfile": "Config dosyası", "configfile.d": "Diskteki konumu",
     "cat.attention": "dikkat", "cat.complete": "bitiş", "cat.info": "bilgi",
+    "viral": "Türkçe viral sesler", "viral.d": "Yalnızca istediğin klipleri indir. Klipler orijinal kaynaklarından gelir; uygulamayla birlikte dağıtılmaz.",
+    "viral.download": "indir", "viral.downloading": "indiriliyor…", "viral.downloaded": "indirildi",
+    "viral.use": "kullan", "viral.source": "kaynak",
     "snd.system": "sistem", "snd.uploaded": "yüklenen", "snd.none": "(ses bulunamadı — bir tane yükle)",
     "snd.custompath": "ya da dosya yolu…", "snd.play": "▶ çal",
     "notinstalled": "(kurulu değil)",
@@ -322,6 +345,8 @@ const I18N = {
     "toast.nosound": "Ses çalınamadı",
     "toast.snoozed": "{m} dk susturuldu", "toast.unsnooze": "Susturma kaldırıldı",
     "toast.uploaded": "{n} yüklendi", "toast.uploadfail": "Yükleme başarısız",
+    "toast.viraldownloaded": "{n} indirildi", "toast.viralfail": "Viral ses indirilemedi",
+    "toast.viraluse": "{c} kategorisine atandı",
     "snooze.state": "{m} dk kaldı",
   },
 };
@@ -346,6 +371,7 @@ function applyLang() {
   translateStatic();
   if (state) {
     renderSounds(state.config);
+    renderViralSounds();
     renderHooks();
     renderMessages(state.config);
     refreshSnooze();
@@ -364,6 +390,10 @@ const MESSAGE_KEYS = [
   "complete_title", "complete_message",
 ];
 const DEFAULT_COLORS = { attention: "#ff9f0a", complete: "#30d158", info: "#0a84ff" };
+
+function esc(value) {
+  return String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+}
 
 function api(path, opts) {
   return fetch(`/${TOKEN}/api${path}`, opts).then(r => r.json());
@@ -413,6 +443,7 @@ async function load() {
 
   translateStatic();
   renderSounds(c);
+  renderViralSounds();
   renderHooks();
   renderMessages(c);
   refreshSnooze();
@@ -449,6 +480,27 @@ function renderSounds(c) {
       if (found) sel.value = current;
       else sel.selectedIndex = 0;
     } else sel.value = current;
+  }
+}
+
+function renderViralSounds() {
+  const wrap = document.getElementById("viral-list");
+  wrap.innerHTML = "";
+  for (const s of state.viral_sounds || []) {
+    const row = document.createElement("div");
+    row.className = "viral-row";
+    const meta = `${t("cat."+s.category)} · ${s.duration_seconds}s${s.downloaded ? " · " + t("viral.downloaded") : ""}`;
+    const actions = s.downloaded
+      ? `<button class="ghost" onclick="previewViral('${esc(s.id)}')">${t("snd.play")}</button>
+         <button onclick="useViral('${esc(s.id)}')">${t("viral.use")}</button>`
+      : `<button onclick="downloadViral('${esc(s.id)}', this)">${t("viral.download")}</button>`;
+    row.innerHTML = `<div class="viral-info">
+        <div class="viral-title">${esc(s.title)}</div>
+        <div class="viral-meta">${esc(meta)}</div>
+      </div>
+      <a href="${esc(s.source_page)}" target="_blank" rel="noreferrer">${t("viral.source")}</a>
+      ${actions}`;
+    wrap.appendChild(row);
   }
 }
 
@@ -565,6 +617,51 @@ async function refreshSnooze() {
     ? t("snooze.state", {m: Math.max(1, Math.ceil(res.remaining/60))}) : "";
   document.getElementById("snooze-btns").style.display = snoozed ? "none" : "flex";
   document.getElementById("unsnooze-btn").style.display = snoozed ? "" : "none";
+}
+
+function viralById(id) {
+  return (state.viral_sounds || []).find(s => s.id === id);
+}
+
+async function downloadViral(id, button) {
+  if (button) {
+    button.disabled = true;
+    button.textContent = t("viral.downloading");
+  }
+  const res = await api("/sound/install-viral", {
+    method: "POST", headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({id}),
+  });
+  if (res.ok) {
+    toast(t("toast.viraldownloaded", {n: res.title || id}));
+    load();
+  } else {
+    toast(res.error || t("toast.viralfail"), true);
+    if (button) {
+      button.disabled = false;
+      button.textContent = t("viral.download");
+    }
+  }
+}
+
+async function previewViral(id) {
+  const sound = viralById(id);
+  if (!sound || !sound.downloaded) return;
+  const res = await api("/sound/preview", {
+    method: "POST", headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({sound: sound.path, category: sound.category}),
+  });
+  if (!res.ok) toast(t("toast.nosound"), true);
+}
+
+function useViral(id) {
+  const sound = viralById(id);
+  if (!sound || !sound.downloaded) return;
+  const custom = document.getElementById("sndpath-" + sound.category);
+  if (!custom) return;
+  custom.value = sound.path;
+  save();
+  toast(t("toast.viraluse", {c: t("cat." + sound.category)}));
 }
 
 async function uploadSound(file) {

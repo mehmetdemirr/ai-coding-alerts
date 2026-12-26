@@ -184,3 +184,54 @@ def test_ui_cli_rejects_invalid_port(bad_port):
 
     with pytest.raises(SystemExit):
         cli.build_parser().parse_args(["ui", "--port", bad_port])
+
+
+def test_state_includes_viral_sound_statuses(server):
+    base, _, _ = server
+    state = get(base + "/api/state")
+    viral = state["viral_sounds"]
+    assert len(viral) >= 10
+    first = viral[0]
+    assert {"id", "title", "category", "duration_seconds", "source_page", "path", "downloaded"} <= first.keys()
+    assert all(item["downloaded"] is False for item in viral)
+
+
+def test_install_viral_endpoint_downloads_selected_sound(server, monkeypatch, tmp_path):
+    base, _, _ = server
+    target = tmp_path / "selected.mp3"
+    calls = []
+
+    def fake_download(sound_id):
+        calls.append(sound_id)
+        target.write_bytes(b"ID3" + b"x" * 200)
+        return {
+            "ok": True,
+            "id": sound_id,
+            "title": "cevap versene",
+            "category": "attention",
+            "filename": target.name,
+            "path": str(target),
+            "already_exists": False,
+        }
+
+    monkeypatch.setattr(webui.viral_sounds, "download_sound", fake_download)
+    result = post(base + "/api/sound/install-viral", data={"id": "cevap-versene"})
+    assert result["ok"] is True
+    assert result["path"] == str(target)
+    assert calls == ["cevap-versene"]
+
+
+def test_install_viral_endpoint_rejects_unknown_sound(server):
+    base, _, _ = server
+    with pytest.raises(urllib.error.HTTPError) as excinfo:
+        post(base + "/api/sound/install-viral", data={"id": "missing-id"})
+    assert excinfo.value.code == 404
+
+
+def test_index_contains_viral_sound_browser(server):
+    base, _, _ = server
+    with urllib.request.urlopen(base + "/") as response:
+        html = response.read().decode()
+    assert "viral-list" in html
+    assert "downloadViral" in html
+    assert "Turkish viral sounds" in html

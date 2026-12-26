@@ -9,7 +9,7 @@ import sys
 import time
 from pathlib import Path
 
-from . import __version__, engine, installer, webui
+from . import __version__, engine, installer, viral_sounds, webui
 from . import config as cfg
 from .platforms import get_platform
 
@@ -175,6 +175,49 @@ def cmd_config(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_sounds_list(_args: argparse.Namespace) -> int:
+    statuses = viral_sounds.sound_statuses()
+    print("Turkish viral meme sounds — download only the clips you want\n")
+    current_category = ""
+    for sound in statuses:
+        if sound["category"] != current_category:
+            current_category = sound["category"]
+            print(f"{current_category}:")
+        downloaded = "[downloaded]" if sound["downloaded"] else ""
+        print(f"  {sound['id']:<52} {sound['duration_seconds']:>4.1f}s  {downloaded:<12} {sound['title']}")
+    print("\nDownload one:")
+    print("  ai-alerts sounds install cevap-versene")
+    print("Download and activate it for its recommended category:")
+    print("  ai-alerts sounds install cevap-versene --use")
+    return 0
+
+
+def cmd_sounds_install(args: argparse.Namespace) -> int:
+    try:
+        result = viral_sounds.download_sound(args.sound_id, overwrite=args.force)
+    except ValueError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        print("Run 'ai-alerts sounds list' to see valid sound ids.", file=sys.stderr)
+        return 2
+    except viral_sounds.ViralSoundDownloadError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+
+    action = "Already downloaded" if result["already_exists"] else "Downloaded"
+    print(f"{action}: {result['title']}")
+    print(f"File: {result['path']}")
+    if sys.platform == "win32" and not result["filename"].lower().endswith(".wav"):
+        print("Warning: Windows playback requires a .wav file; convert this clip before using it.")
+
+    category = args.category or result["category"]
+    if args.use or args.category:
+        cfg.set_config_value(f"sounds.{category}", result["path"])
+        print(f"Set sounds.{category} = {result['path']}")
+    else:
+        print(f"Activate with: ai-alerts config sounds.{category} {json.dumps(result['path'])}")
+    return 0
+
+
 def ui_port(value: str) -> int:
     try:
         port = int(value)
@@ -237,6 +280,29 @@ def build_parser() -> argparse.ArgumentParser:
     p_config.add_argument("key", nargs="?", default=None)
     p_config.add_argument("value", nargs="?", default=None)
     p_config.set_defaults(func=cmd_config)
+
+    p_sounds = sub.add_parser("sounds", help="list and selectively download curated viral sounds")
+    p_sounds.set_defaults(func=cmd_sounds_list)
+    sounds_sub = p_sounds.add_subparsers(dest="sounds_command")
+
+    p_sounds_list = sounds_sub.add_parser("list", help="list curated viral sounds")
+    p_sounds_list.set_defaults(func=cmd_sounds_list)
+
+    p_sounds_install = sounds_sub.add_parser("install", help="download one curated viral sound")
+    p_sounds_install.add_argument("sound_id", help="sound id from 'ai-alerts sounds list'")
+    p_sounds_install.add_argument("--force", action="store_true", help="replace an already downloaded file")
+    p_sounds_install.add_argument(
+        "--use",
+        action="store_true",
+        help="assign the downloaded file to its recommended alert category",
+    )
+    p_sounds_install.add_argument(
+        "--category",
+        choices=["attention", "complete", "info"],
+        default=None,
+        help="override the recommended category and assign the downloaded file to it",
+    )
+    p_sounds_install.set_defaults(func=cmd_sounds_install)
 
     p_ui = sub.add_parser("ui", help="open the browser-based settings panel")
     p_ui.add_argument("--no-browser", action="store_true", help="do not open the browser automatically")

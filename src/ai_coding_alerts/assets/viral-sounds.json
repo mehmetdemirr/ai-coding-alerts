@@ -22,11 +22,11 @@
     "target_directory_macos_linux": "~/.config/ai-coding-alerts/sounds",
     "target_directory_windows": "%APPDATA%\\ai-coding-alerts\\sounds",
     "steps": [
-      "Open the source_page for a sound and download its MP3, or download the public audio_url directly.",
-      "Save it in the ai-coding-alerts sounds directory using suggested_filename.",
-      "Optionally normalize loudness to about -16 LUFS and a true peak below -1.5 dBFS.",
-      "On Windows convert clips to .wav first because the winsound backend only supports wav playback.",
-      "Run ai-alerts ui and choose the file under uploaded sounds, or set sounds.<category> to the file path in config.json."
+      "Run ai-alerts sounds list to browse the curated clips.",
+      "Run ai-alerts sounds install <sound-id> to download one selected clip; there is intentionally no bulk download command.",
+      "Add --use to assign it to its recommended alert category, or use --category attention|complete|info to choose another category.",
+      "Alternatively run ai-alerts ui and use the Turkish viral sounds section to download, preview, or assign individual clips.",
+      "On Windows convert clips to .wav first because the winsound backend only supports wav playback."
     ],
     "config_example": {
       "sounds": {
@@ -34,7 +34,15 @@
         "complete": "~/.config/ai-coding-alerts/sounds/viral-complete-cs-hadi-bitiriyoruz.mp3",
         "info": "~/.config/ai-coding-alerts/sounds/viral-info-vay-canina-ne-diyo.mp3"
       }
-    }
+    },
+    "cli": {
+      "list": "ai-alerts sounds list",
+      "download_one": "ai-alerts sounds install <sound-id>",
+      "download_and_activate": "ai-alerts sounds install <sound-id> --use",
+      "override_category": "ai-alerts sounds install <sound-id> --category attention|complete|info",
+      "redownload": "ai-alerts sounds install <sound-id> --force"
+    },
+    "ui": "Run ai-alerts ui, open Sounds → Turkish viral sounds, then download, play, or use clips individually."
   },
   "sounds": [
     {

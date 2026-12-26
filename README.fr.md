@@ -119,6 +119,8 @@ ai-alerts doctor              # diagnostiquer les capacités de la plateforme
 ai-alerts snooze 15           # tout mettre en sourdine pendant 15 minutes
 ai-alerts unsnooze
 ai-alerts history 20          # journal des alertes récentes
+ai-alerts sounds list         # lister les sons viraux sélectionnés
+ai-alerts sounds install cevap-versene --use   # en télécharger un et l’activer
 ai-alerts config              # afficher le fichier de configuration
 ai-alerts config popup false  # désactiver le grand popup
 ai-alerts config popup_colors.attention '"#bf3989"'   # couleur d'accent personnalisée
@@ -205,7 +207,10 @@ Points clés :
 Pour une liste de départ, uniquement en métadonnées, de courts sons de
 mèmes viraux turcs, consultez [docs/viral-sounds.md](docs/viral-sounds.md) et les
 métadonnées JSON empaquetées dans [`src/ai_coding_alerts/assets/viral-sounds.json`](src/ai_coding_alerts/assets/viral-sounds.json).
-Les clips audio ne sont volontairement pas inclus.
+Les clips audio ne sont volontairement pas inclus. Parcourez-les avec
+`ai-alerts sounds list`, téléchargez-en un seul avec
+`ai-alerts sounds install <sound-id>` ou utilisez les boutons de téléchargement
+par clip dans `ai-alerts ui`.
 
 ## Prise en charge des plateformes
 

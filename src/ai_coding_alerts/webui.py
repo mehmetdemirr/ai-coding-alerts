@@ -10,7 +10,6 @@ from __future__ import annotations
 
 import contextlib
 import json
-import re
 import secrets
 import sys
 import threading
@@ -20,7 +19,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import parse_qs, unquote, urlparse
 
-from . import __version__, engine, installer
+from . import __version__, engine, installer, viral_sounds
 from . import config as cfg
 from .platforms import get_platform
 
@@ -29,16 +28,11 @@ AUDIO_EXTENSIONS = {".mp3", ".wav", ".aiff", ".aif", ".m4a", ".ogg", ".flac"}
 
 
 def sounds_dir() -> Path:
-    path = cfg.data_dir() / "sounds"
-    path.mkdir(parents=True, exist_ok=True)
-    return path
+    return viral_sounds.sounds_dir()
 
 
 def sanitize_filename(name: str) -> str:
-    cleaned = re.sub(r"[^A-Za-z0-9._-]+", "_", Path(name).name)
-    cleaned = re.sub(r"_{2,}", "_", cleaned)
-    cleaned = cleaned.replace("_.", ".").strip("_")
-    return cleaned[:80] or "sound"
+    return viral_sounds.sanitize_filename(name)
 
 
 def list_system_sounds() -> list[str]:
@@ -144,6 +138,7 @@ def make_handler(state: UIState):
                             "system": list_system_sounds(),
                             "user": list_user_sounds(),
                         },
+                        "viral_sounds": viral_sounds.sound_statuses(),
                         "hooks": {
                             tool: {"installed": info["installed"], "events": info["events"]}
                             for tool, info in hooks.items()
@@ -230,6 +225,26 @@ def make_handler(state: UIState):
                 with contextlib.suppress(OSError):
                     target.chmod(0o600)
                 self._send_json({"ok": True, "name": name, "path": str(target)})
+                return
+
+            if rest == "/api/sound/install-viral":
+                try:
+                    data = json.loads(self._read_body() or b"{}")
+                except Exception:
+                    data = {}
+                sound_id = str(data.get("id") or "")
+                if not sound_id:
+                    self._send_json({"ok": False, "error": "missing sound id"}, 400)
+                    return
+                try:
+                    result = viral_sounds.download_sound(sound_id)
+                except ValueError:
+                    self._send_json({"ok": False, "error": "unknown viral sound"}, 404)
+                    return
+                except viral_sounds.ViralSoundDownloadError as exc:
+                    self._send_json({"ok": False, "error": str(exc)}, 502)
+                    return
+                self._send_json(result)
                 return
 
             if rest == "/api/sound/preview":

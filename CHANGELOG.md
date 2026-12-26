@@ -8,15 +8,19 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 - Metadata-only Turkish viral meme sound pack: curated source links, suggested
-  alert-category mapping and manual installation instructions in
+  alert-category mapping and installation instructions in
   `docs/viral-sounds.md` plus machine-readable
-  `src/ai_coding_alerts/assets/viral-sounds.json`. Audio clips are not vendored.
+  `src/ai_coding_alerts/assets/viral-sounds.json`. Audio clips are not vendored;
+  users can list them with `ai-alerts sounds list` and download clips
+  individually with `ai-alerts sounds install <sound-id>` or the settings UI.
 
 ### Security
 - `install.sh` now installs the newest stable release tag by default instead
   of tracking mutable `main`; set `AI_ALERTS_REF` to override the ref.
 
 ### Fixed
+- Config loading no longer shares mutable nested default dictionaries, so one
+  configuration write cannot mutate the defaults used by a fresh state.
 - Devin `ask_user_question` prompts now trigger input-needed attention alerts
   through a matched `PreToolUse` hook.
 - Linux and Windows popup cleanup now validate the stored process identity

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 from importlib.resources import files
 from pathlib import Path
 from urllib.parse import urlparse
@@ -44,6 +45,7 @@ def test_sound_entries_are_well_formed(pack):
 
     for sound in sounds:
         assert sound.keys() >= REQUIRED_SOUND_KEYS
+        assert re.fullmatch(r"[a-z0-9][a-z0-9-]*", sound["id"])
         assert sound["category"] in CATEGORIES
         assert sound["duration_seconds"] > 0
         assert sound["suggested_filename"].startswith(f"viral-{sound['category']}-")
@@ -82,3 +84,11 @@ def test_no_viral_audio_files_are_vendored():
     asset_dir = Path("src/ai_coding_alerts/assets")
     assert not list(asset_dir.glob("viral-*.mp3"))
     assert not list(asset_dir.glob("*.wav"))
+
+
+def test_selective_install_commands_are_documented(pack):
+    cli = pack["install"]["cli"]
+    assert cli["list"] == "ai-alerts sounds list"
+    assert "<sound-id>" in cli["download_one"]
+    assert "--use" in cli["download_and_activate"]
+    assert any("no bulk" in step for step in pack["install"]["steps"])

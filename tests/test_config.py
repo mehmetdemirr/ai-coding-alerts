@@ -85,3 +85,13 @@ def test_all_ui_toggle_keys_are_settable():
                 "focus_complete", "suppress_when_frontmost", "include_details",
                 "popup_all_screens"]:
         assert key in DEFAULT_CONFIG
+
+
+def test_load_config_does_not_share_mutable_defaults(aia_home):
+    first = cfg.load_config()
+    first["sounds"]["attention"] = "mutated"
+    first["popup_durations"]["attention"] = 99
+    second = cfg.load_config()
+    assert second["sounds"]["attention"] == "Ping"
+    assert second["popup_durations"]["attention"] == 0
+    assert cfg.DEFAULT_CONFIG["sounds"]["attention"] == "Ping"

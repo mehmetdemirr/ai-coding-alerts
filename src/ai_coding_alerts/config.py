@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import contextlib
+import copy
 import json
 import os
 import sys
@@ -114,7 +115,7 @@ DEFAULT_MESSAGES: dict[str, str] = {
 
 def deep_merge(default: Any, override: Any) -> Any:
     if isinstance(default, dict) and isinstance(override, dict):
-        merged = dict(default)
+        merged = copy.deepcopy(default)
         for key, value in override.items():
             merged[key] = deep_merge(default.get(key), value)
         return merged
@@ -124,13 +125,13 @@ def deep_merge(default: Any, override: Any) -> Any:
 def load_config() -> dict[str, Any]:
     path = config_path()
     if not path.exists():
-        return dict(DEFAULT_CONFIG)
+        return copy.deepcopy(DEFAULT_CONFIG)
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
     except Exception:
-        return dict(DEFAULT_CONFIG)
+        return copy.deepcopy(DEFAULT_CONFIG)
     if not isinstance(data, dict):
-        return dict(DEFAULT_CONFIG)
+        return copy.deepcopy(DEFAULT_CONFIG)
     return deep_merge(DEFAULT_CONFIG, data)
 
 

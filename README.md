@@ -111,6 +111,8 @@ ai-alerts doctor              # diagnose platform capabilities
 ai-alerts snooze 15           # mute everything for 15 minutes
 ai-alerts unsnooze
 ai-alerts history 20          # recent alert log
+ai-alerts sounds list         # list curated viral sounds
+ai-alerts sounds install cevap-versene --use   # download one and activate it
 ai-alerts config              # print config file
 ai-alerts config popup false  # disable the big popup
 ai-alerts config popup_colors.attention '"#bf3989"'   # custom accent color
@@ -191,7 +193,10 @@ Highlights:
 For a metadata-only starter list of short Turkish viral meme sounds, see
 [docs/viral-sounds.md](docs/viral-sounds.md) and the packaged JSON metadata in
 [`src/ai_coding_alerts/assets/viral-sounds.json`](src/ai_coding_alerts/assets/viral-sounds.json).
-The clips themselves are intentionally not vendored.
+The clips themselves are intentionally not vendored. Browse them with
+`ai-alerts sounds list`, download one selectively with
+`ai-alerts sounds install <sound-id>`, or use the per-clip download buttons in
+`ai-alerts ui`.
 
 ## Platform support
 

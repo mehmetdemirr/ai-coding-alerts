@@ -118,6 +118,8 @@ ai-alerts doctor              # Plattform-Fähigkeiten diagnostizieren
 ai-alerts snooze 15           # alles für 15 Minuten stummschalten
 ai-alerts unsnooze
 ai-alerts history 20          # letzte Alert-Einträge
+ai-alerts sounds list         # kuratierte Viral-Sounds auflisten
+ai-alerts sounds install cevap-versene --use   # einen laden und aktivieren
 ai-alerts config              # Konfigurationsdatei ausgeben
 ai-alerts config popup false  # großes Popup deaktivieren
 ai-alerts config popup_colors.attention '"#bf3989"'   # eigene Akzentfarbe
@@ -205,7 +207,10 @@ Highlights:
 Eine reine Metadaten-Startliste mit kurzen türkischen viralen Meme-Sounds
 findest du in [docs/viral-sounds.md](docs/viral-sounds.md) und in den paketierten
 JSON-Metadaten unter [`src/ai_coding_alerts/assets/viral-sounds.json`](src/ai_coding_alerts/assets/viral-sounds.json).
-Die Audioclips selbst werden bewusst nicht mitgeliefert.
+Die Audioclips selbst werden bewusst nicht mitgeliefert. Liste sie mit
+`ai-alerts sounds list`, lade einzelne Clips mit
+`ai-alerts sounds install <sound-id>` oder nutze die Download-Buttons pro Clip
+in `ai-alerts ui`.
 
 ## Plattform-Unterstützung
 

@@ -111,6 +111,8 @@ ai-alerts doctor              # platform yeteneklerini tanıla
 ai-alerts snooze 15           # her şeyi 15 dakika sustur
 ai-alerts unsnooze
 ai-alerts history 20          # son uyarı kayıtları
+ai-alerts sounds list         # seçili viral sesleri listele
+ai-alerts sounds install cevap-versene --use   # bir tanesini indir ve etkinleştir
 ai-alerts config              # yapılandırma dosyasını yazdır
 ai-alerts config popup false  # büyük popup'ı kapat
 ai-alerts config popup_colors.attention '"#bf3989"'   # özel vurgu rengi
@@ -191,7 +193,10 @@ Yapılandırma `~/.config/ai-coding-alerts/config.json` içinde yaşar
 Kısa Türkçe viral meme sesleri için yalnızca metadata içeren başlangıç
 listesi [docs/viral-sounds.md](docs/viral-sounds.md) içinde; machine-readable
 metadata da [`src/ai_coding_alerts/assets/viral-sounds.json`](src/ai_coding_alerts/assets/viral-sounds.json)
-altında. Ses klipleri bilinçli olarak repoya gömülmez.
+altında. Ses klipleri bilinçli olarak repoya gömülmez. Listeyi
+`ai-alerts sounds list` ile görüp tek tek `ai-alerts sounds install <sound-id>`
+ile indirebilir veya `ai-alerts ui` içindeki klibe özel indirme butonlarını
+kullanabilirsin.
 
 ## Platform desteği
 

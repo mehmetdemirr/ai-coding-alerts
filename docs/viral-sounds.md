@@ -47,7 +47,71 @@ The entries were verified against their source pages on 2026-12-26.
 | Vay canına ne diyo bu — Kemal Sunal | 4.8 s | [open](https://soundboard.pro/sounds/vay-can-na-ne-diyo-bu-kemal-sunal-93e277c16cc1/) | `viral-info-vay-canina-ne-diyo.mp3` |
 | Ne diyooo oğlum | 5.7 s | [open](https://soundboard.pro/sounds/ne-diyooo-oglum-31b127105483/) | `viral-info-ne-diyooo-oglum.mp3` |
 
-## Manual installation
+## Selective installation
+
+There is intentionally **no bulk install command**. Each clip is downloaded
+only when you explicitly select it.
+
+### From the CLI
+
+List the catalog and see which clips are already downloaded:
+
+```sh
+ai-alerts sounds list
+```
+
+Download exactly one clip:
+
+```sh
+ai-alerts sounds install cevap-versene
+```
+
+Download one clip and activate it for its recommended category in the same
+step:
+
+```sh
+ai-alerts sounds install cevap-versene --use
+```
+
+Use a clip in a different category:
+
+```sh
+ai-alerts sounds install cevap-versene --category info
+```
+
+Re-download a clip if the local file is damaged or outdated:
+
+```sh
+ai-alerts sounds install cevap-versene --force
+```
+
+Downloaded files go to `~/.config/ai-coding-alerts/sounds` on macOS/Linux and
+`%APPDATA%\ai-coding-alerts\sounds` on Windows. Without `--use` or
+`--category`, the command only downloads the file and prints the config command
+needed to activate it.
+
+### From the settings UI
+
+Run:
+
+```sh
+ai-alerts ui
+```
+
+Open **Sounds → Turkish viral sounds**. Every row is independent: choose
+**download** for one clip, then **play** it or choose **use** to assign it to
+its recommended alert category.
+
+### Windows note
+
+The downloader preserves the source MP3. Windows playback requires `.wav`, so
+convert the downloaded clip before using it there. On macOS/Linux the MP3 can
+be used directly.
+
+## Manual fallback
+
+Use this path if a direct download URL stops working or if you want to control
+conversion/normalization yourself.
 
 1. Open a source page and download the MP3, or use the public `audio_url` in
    the JSON metadata.
@@ -61,8 +125,8 @@ The entries were verified against their source pages on 2026-12-26.
    #   ~/.config/ai-coding-alerts/sounds/viral-attention-cevap-versene.mp3
    ```
 
-   On Windows use `%APPDATA%\ai-coding-alerts\sounds`. Windows playback only
-   supports `.wav` files, so convert the clip first.
+   On Windows use `%APPDATA%\ai-coding-alerts\sounds` and convert the clip
+   to `.wav` first.
 
 3. Optional but recommended: normalize the clip for notification use. With
    ffmpeg:
