@@ -4,7 +4,7 @@ DEV_STAMP := $(VENV)/.dev-installed
 BUILD_VERSION := 1.6.1
 UNAME_S := $(shell uname -s 2>/dev/null || echo unknown)
 
-.PHONY: setup lint test check swift-check build verify-wheel release-check ui
+.PHONY: setup format lint test check swift-check build verify-wheel release-check ui
 
 setup: $(DEV_STAMP)
 
@@ -14,7 +14,11 @@ $(DEV_STAMP): pyproject.toml
 	$(PYTHON) -m pip install -e ".[dev]"
 	touch $(DEV_STAMP)
 
+format: setup
+	$(PYTHON) -m ruff format src tests
+
 lint: setup
+	$(PYTHON) -m ruff format --check src tests
 	$(PYTHON) -m ruff check src tests
 
 test: setup

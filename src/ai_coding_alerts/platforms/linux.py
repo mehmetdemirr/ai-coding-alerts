@@ -89,8 +89,9 @@ class LinuxPlatform(Platform):
         options: dict,
     ) -> bool:
         duration = float(options.get("duration", 8) or 0)
-        command = self._zenity_command(category, title, message, subtitle, duration,
-                                       width=int(options.get("width", 640) or 640))
+        command = self._zenity_command(
+            category, title, message, subtitle, duration, width=int(options.get("width", 640) or 640)
+        )
         if command is None:
             command = tk_popup_command(category, title, message, subtitle, options)
         if command is None:
@@ -116,9 +117,12 @@ class LinuxPlatform(Platform):
         command = [
             binary,
             f"--{kind}",
-            "--title", title,
-            "--text", f"{title}\n\n{body}",
-            "--width", str(int(width or 640)),
+            "--title",
+            title,
+            "--text",
+            f"{title}\n\n{body}",
+            "--width",
+            str(int(width or 640)),
         ]
         if duration and duration > 0:
             # zenity has no auto-close; wrap with timeout.

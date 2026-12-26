@@ -7,6 +7,7 @@ import copy
 import json
 import os
 import sys
+import tempfile
 from pathlib import Path
 from typing import Any
 
@@ -51,6 +52,31 @@ def popup_pid_path() -> Path:
 def popup_binary_path() -> Path:
     name = "popup.exe" if sys.platform == "win32" else "popup"
     return data_dir() / name
+
+
+def atomic_write_text(path: Path, content: str) -> None:
+    """Write text atomically, preserving the existing file mode when present."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temp_name = ""
+    try:
+        with tempfile.NamedTemporaryFile(
+            "w", encoding="utf-8", dir=path.parent, prefix=f".{path.name}.", delete=False
+        ) as handle:
+            temp_name = handle.name
+            handle.write(content)
+        temp_path = Path(temp_name)
+        try:
+            mode = path.stat().st_mode & 0o777
+        except OSError:
+            mode = None
+        if mode is not None:
+            with contextlib.suppress(OSError):
+                temp_path.chmod(mode)
+        os.replace(temp_path, path)
+    finally:
+        if temp_name:
+            with contextlib.suppress(FileNotFoundError):
+                os.unlink(temp_name)
 
 
 DEFAULT_CONFIG: dict[str, Any] = {
@@ -148,8 +174,7 @@ def load_raw_config() -> dict[str, Any]:
 
 def save_config(data: dict[str, Any]) -> None:
     path = config_path()
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    atomic_write_text(path, json.dumps(data, ensure_ascii=False, indent=2) + "\n")
     with contextlib.suppress(OSError):
         path.chmod(0o600)
 

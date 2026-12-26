@@ -33,7 +33,7 @@ find_python() {
             version="$("$candidate" -c 'import sys; print("%d.%d" % sys.version_info[:2])' 2>/dev/null || echo 0.0)"
             major="${version%%.*}"
             minor="${version##*.}"
-            if [ "$major" -ge 3 ] && [ "$minor" -ge 10 ]; then
+            if [ "$major" -gt 3 ] || { [ "$major" -eq 3 ] && [ "$minor" -ge 10 ]; }; then
                 printf '%s' "$candidate"
                 return 0
             fi

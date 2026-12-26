@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-26
+
 ### Added
 - Metadata-only Turkish viral meme sound pack: curated source links, suggested
   alert-category mapping and installation instructions in
@@ -22,6 +24,9 @@ All notable changes to this project are documented here. The format follows
 ### Security
 - `install.sh` now installs the newest stable release tag by default instead
   of tracking mutable `main`; set `AI_ALERTS_REF` to override the ref.
+- The settings UI now renders dynamic content with DOM APIs instead of
+  interpolating it into `innerHTML`, removing the panel's HTML-injection
+  surface for custom paths, sound names and message templates.
 
 ### Fixed
 - Config loading no longer shares mutable nested default dictionaries, so one
@@ -30,6 +35,18 @@ All notable changes to this project are documented here. The format follows
   through a matched `PreToolUse` hook.
 - Linux and Windows popup cleanup now validate the stored process identity
   before terminating it, avoiding stale PID reuse killing unrelated processes.
+- Config, state and agent hook files are written atomically, so an interrupted
+  write cannot leave a truncated JSON file behind.
+- Windows custom `.wav` paths containing quotes or other special characters
+  are now embedded safely in the generated playback helper.
+- The installer's Python version check now accepts future Python major
+  versions instead of only Python 3.x.
+
+### Development
+- Ruff formatting is now enforced in `make check` and CI; `make format`
+  applies the canonical formatting locally.
+- Release metadata tests keep the package version, README install pins and
+  changelog entry in sync.
 
 ## [0.6.0] - 2026-12-26
 

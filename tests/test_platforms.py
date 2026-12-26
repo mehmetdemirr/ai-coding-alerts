@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import os
 import signal
 import subprocess
@@ -50,7 +51,10 @@ def test_tk_popup_command_includes_customization():
     from ai_coding_alerts.platforms.tkpopup import tk_popup_command
 
     command = tk_popup_command(
-        "attention", "t", "m", "s",
+        "attention",
+        "t",
+        "m",
+        "s",
         {"duration": 5, "accent": "#ff0000", "width": 800, "height": 300, "position": "top"},
     )
     assert command is not None
@@ -159,3 +163,18 @@ def test_windows_popup_kill_allows_tk_popup(aia_home, monkeypatch):
 
     assert calls == [["taskkill", "/PID", "1234", "/F"]]
     assert not pid_path.exists()
+
+
+def test_windows_custom_sound_path_is_python_quoted(tmp_path, monkeypatch):
+    from ai_coding_alerts.platforms import windows
+
+    audio = tmp_path / "it's a custom sound.wav"
+    audio.write_bytes(b"x")
+    commands = []
+    monkeypatch.setattr(windows, "spawn_detached", lambda command: commands.append(command) or SimpleNamespace())
+
+    assert windows.WindowsPlatform().play_sound("attention", str(audio)) is True
+
+    code = commands[0][2]
+    compile(code, "<generated>", "exec")
+    assert json.dumps(str(audio)) in code

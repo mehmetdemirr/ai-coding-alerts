@@ -81,9 +81,18 @@ def test_all_ui_toggle_keys_are_settable():
     """The panel's POST /api/config whitelist is DEFAULT_CONFIG; every toggle
     the UI renders must survive it (regression: silent drops)."""
     from ai_coding_alerts.config import DEFAULT_CONFIG
-    for key in ["enabled", "sound", "notifications", "popup", "focus_attention",
-                "focus_complete", "suppress_when_frontmost", "include_details",
-                "popup_all_screens"]:
+
+    for key in [
+        "enabled",
+        "sound",
+        "notifications",
+        "popup",
+        "focus_attention",
+        "focus_complete",
+        "suppress_when_frontmost",
+        "include_details",
+        "popup_all_screens",
+    ]:
         assert key in DEFAULT_CONFIG
 
 
@@ -95,3 +104,11 @@ def test_load_config_does_not_share_mutable_defaults(aia_home):
     assert second["sounds"]["attention"] == "Ping"
     assert second["popup_durations"]["attention"] == 0
     assert cfg.DEFAULT_CONFIG["sounds"]["attention"] == "Ping"
+
+
+def test_atomic_write_text_replaces_file_without_temp_leftovers(aia_home):
+    path = cfg.state_path()
+    cfg.atomic_write_text(path, "first")
+    cfg.atomic_write_text(path, "second")
+    assert path.read_text(encoding="utf-8") == "second"
+    assert [item.name for item in path.parent.iterdir()] == [path.name]

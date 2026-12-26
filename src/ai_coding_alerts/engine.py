@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import contextlib
 import json
 import os
 import re
@@ -206,11 +207,8 @@ def read_state() -> dict[str, Any]:
 
 
 def write_state(state: dict[str, Any]) -> None:
-    try:
-        cfg.data_dir().mkdir(parents=True, exist_ok=True)
-        cfg.state_path().write_text(json.dumps(state, ensure_ascii=False, indent=2))
-    except Exception:
-        pass
+    with contextlib.suppress(Exception):
+        cfg.atomic_write_text(cfg.state_path(), json.dumps(state, ensure_ascii=False, indent=2))
 
 
 def recently_alerted(alert: dict[str, Any], dedupe_seconds: int) -> bool:

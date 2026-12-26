@@ -34,8 +34,7 @@ def cmd_install(args: argparse.Namespace) -> int:
                 print(f"  popup     native popup skipped ({reason}), tkinter fallback will be used")
             continue
         print(
-            f"  {result['tool']:<10} hooks: {result['added']} added, "
-            f"{result['removed']} replaced → {result['config']}"
+            f"  {result['tool']:<10} hooks: {result['added']} added, {result['removed']} replaced → {result['config']}"
         )
     print("\nDone. Start a NEW agent session for hooks to load.")
     print("Test with: ai-alerts test permission")

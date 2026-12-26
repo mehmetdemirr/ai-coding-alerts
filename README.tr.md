@@ -74,12 +74,12 @@ echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zshrc && source ~/.zshrc
 ### pipx / pip (her platform, Windows dahil)
 
 ```sh
-pipx install "git+https://github.com/mehmetdemirr/ai-coding-alerts.git@v0.6.0"
+pipx install "git+https://github.com/mehmetdemirr/ai-coding-alerts.git@v0.7.0"
 ai-alerts install
 ```
 
 Tekrarlanabilir kurulum için release tag'i kullan. Yalnızca bilinçli olarak
-değişken `main` branch'ini istiyorsan `@v0.6.0` kısmını çıkar.
+değişken `main` branch'ini istiyorsan `@v0.7.0` kısmını çıkar.
 
 Python 3.10+ gerekir. Sıfır çalışma zamanı bağımlılığı — sadece stdlib.
 
@@ -263,13 +263,14 @@ yüklenebilir.
 git clone https://github.com/mehmetdemirr/ai-coding-alerts.git
 cd ai-coding-alerts
 make setup          # .venv oluştur ve geliştirme bağımlılıklarını kur
+make format         # kod formatını uygula
 make check          # lint + testler
 make release-check  # lint + testler + Swift derlemesi + doğrulanmış wheel build
 ```
 
 `make` yoksa (örneğin Windows'ta) venv'i manuel oluştur,
-`pip install -e ".[dev]"` ile kurulum yap, sonra `python -m pytest` ve
-`ruff check src tests` çalıştır.
+`pip install -e ".[dev]"` ile kurulum yap, sonra `python -m pytest`,
+`ruff format --check src tests` ve `ruff check src tests` çalıştır.
 
 CI aynı kontrolleri macOS, Linux ve Windows'ta Python 3.10/3.13 ile
 çalıştırır, macOS'ta Swift popup'ı derler ve wheel içeriğini doğrular.

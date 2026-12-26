@@ -391,10 +391,6 @@ const MESSAGE_KEYS = [
 ];
 const DEFAULT_COLORS = { attention: "#ff9f0a", complete: "#30d158", info: "#0a84ff" };
 
-function esc(value) {
-  return String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
-}
-
 function api(path, opts) {
   return fetch(`/${TOKEN}/api${path}`, opts).then(r => r.json());
 }
@@ -449,82 +445,133 @@ async function load() {
   refreshSnooze();
 }
 
+function el(tag, className = "", text = null) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== null) node.textContent = text;
+  return node;
+}
+
+function actionButton(label, className, onClick) {
+  const btn = el("button", className, label);
+  btn.type = "button";
+  btn.addEventListener("click", onClick);
+  return btn;
+}
+
+function addOption(select, value, label) {
+  const option = document.createElement("option");
+  option.value = value;
+  option.textContent = label;
+  select.appendChild(option);
+}
+
 function renderSounds(c) {
   const cats = [["attention","#ff9f0a"],["complete","#30d158"],["info","#0a84ff"]];
   const wrap = document.getElementById("sound-cards");
-  wrap.innerHTML = "";
+  wrap.replaceChildren();
   for (const [cat, color] of cats) {
-    const div = document.createElement("div");
-    div.className = "cat-card";
-    const sounds = state.sounds;
-    const options = [];
-    for (const name of sounds.system) options.push(`<option value="${name}">${name} (${t("snd.system")})</option>`);
-    for (const f of sounds.user) options.push(`<option value="${f.path}">${f.name} (${t("snd.uploaded")})</option>`);
-    if (!options.length) options.push(`<option value="">${t("snd.none")}</option>`);
+    const div = el("div", "cat-card");
+    const heading = document.createElement("h3");
+    const dot = el("span", "dot");
+    dot.style.background = color;
+    heading.append(dot, document.createTextNode(t("cat."+cat)));
+    div.appendChild(heading);
+
+    const select = document.createElement("select");
+    select.id = "snd-"+cat;
+    const sounds = state.sounds || {};
+    for (const name of sounds.system || []) addOption(select, name, `${name} (${t("snd.system")})`);
+    for (const f of sounds.user || []) addOption(select, f.path, `${f.name} (${t("snd.uploaded")})`);
+    if (!select.options.length) addOption(select, "", t("snd.none"));
+
     const current = (c.sounds||{})[cat] || "";
-    const isCustom = current && !options.some(o => o.includes(`value="${current}"`));
-    div.innerHTML = `<h3><span class="dot" style="background:${color}"></span>${t("cat."+cat)}</h3>
-      <select id="snd-${cat}" onchange="save()">
-        ${options}
-        ${isCustom ? `<option value="${current}">${current}</option>` : ""}
-      </select>
-      <input type="text" id="sndpath-${cat}" placeholder="${t("snd.custompath")}" value="${isCustom ? current : ""}" onchange="customPath('${cat}')">
-      <div class="btnrow">
-        <button class="ghost" onclick="previewSound('${cat}')">${t("snd.play")}</button>
-      </div>`;
+    const values = Array.from(select.options, option => option.value);
+    const isCustom = current && !values.includes(current);
+    if (isCustom) addOption(select, current, current);
+    div.appendChild(select);
+
+    const input = document.createElement("input");
+    input.type = "text";
+    input.id = "sndpath-"+cat;
+    input.placeholder = t("snd.custompath");
+    input.value = isCustom ? current : "";
+    input.addEventListener("change", () => customPath(cat));
+    div.appendChild(input);
+
+    const btnrow = el("div", "btnrow");
+    btnrow.appendChild(actionButton(t("snd.play"), "ghost", () => previewSound(cat)));
+    div.appendChild(btnrow);
     wrap.appendChild(div);
-    const sel = document.getElementById("snd-"+cat);
-    if (!isCustom) {
-      let found = false;
-      for (const o of sel.options) if (o.value === current) found = true;
-      if (found) sel.value = current;
-      else sel.selectedIndex = 0;
-    } else sel.value = current;
+
+    select.addEventListener("change", () => {
+      input.value = "";
+      save();
+    });
+    if (isCustom || values.includes(current)) select.value = current;
+    else select.selectedIndex = 0;
   }
 }
 
 function renderViralSounds() {
   const wrap = document.getElementById("viral-list");
-  wrap.innerHTML = "";
+  wrap.replaceChildren();
   for (const s of state.viral_sounds || []) {
-    const row = document.createElement("div");
-    row.className = "viral-row";
+    const row = el("div", "viral-row");
     const meta = `${t("cat."+s.category)} · ${s.duration_seconds}s${s.downloaded ? " · " + t("viral.downloaded") : ""}`;
-    const actions = s.downloaded
-      ? `<button class="ghost" onclick="previewViral('${esc(s.id)}')">${t("snd.play")}</button>
-         <button onclick="useViral('${esc(s.id)}')">${t("viral.use")}</button>`
-      : `<button onclick="downloadViral('${esc(s.id)}', this)">${t("viral.download")}</button>`;
-    row.innerHTML = `<div class="viral-info">
-        <div class="viral-title">${esc(s.title)}</div>
-        <div class="viral-meta">${esc(meta)}</div>
-      </div>
-      <a href="${esc(s.source_page)}" target="_blank" rel="noreferrer">${t("viral.source")}</a>
-      ${actions}`;
+    const info = el("div", "viral-info");
+    info.append(el("div", "viral-title", s.title), el("div", "viral-meta", meta));
+    row.appendChild(info);
+
+    const source = el("a", "", t("viral.source"));
+    source.href = s.source_page;
+    source.target = "_blank";
+    source.rel = "noreferrer";
+    row.appendChild(source);
+
+    if (s.downloaded) {
+      row.appendChild(actionButton(t("snd.play"), "ghost", () => previewViral(s.id)));
+      row.appendChild(actionButton(t("viral.use"), "", () => useViral(s.id)));
+    } else {
+      const download = actionButton(t("viral.download"), "", () => downloadViral(s.id, download));
+      row.appendChild(download);
+    }
     wrap.appendChild(row);
   }
 }
 
 function renderHooks() {
   const wrap = document.getElementById("hook-badges");
-  wrap.innerHTML = "";
+  wrap.replaceChildren();
   for (const [tool, info] of Object.entries(state.hooks)) {
-    const b = document.createElement("span");
-    b.className = "badge";
-    b.innerHTML = `<span class="dot ${info.installed ? "ok" : "no"}"></span>${tool} ${info.installed ? "" : t("notinstalled")}`;
-    wrap.appendChild(b);
+    const badge = el("span", "badge");
+    const dot = el("span", `dot ${info.installed ? "ok" : "no"}`);
+    const label = `${tool} ${info.installed ? "" : t("notinstalled")}`;
+    badge.append(dot, document.createTextNode(label));
+    wrap.appendChild(badge);
   }
 }
 
 function renderMessages(c) {
   const wrap = document.getElementById("message-inputs");
-  wrap.innerHTML = "";
+  wrap.replaceChildren();
   const custom = c.messages || {};
   const defaults = state.default_messages || {};
   for (const key of MESSAGE_KEYS) {
-    const row = document.createElement("div");
-    row.className = "row";
-    row.innerHTML = `<label><span>${t("msg."+key)}</span><small class="mono">${key}</small></label>
-      <input type="text" id="msg-${key}" data-key="${key}" placeholder="${defaults[key]||""}" value="${custom[key]||""}" onchange="save()" style="min-width:300px">`;
+    const row = el("div", "row");
+    const label = el("label");
+    label.append(el("span", "", t("msg."+key)), el("small", "mono", key));
+
+    const input = document.createElement("input");
+    input.type = "text";
+    input.id = "msg-"+key;
+    input.dataset.key = key;
+    input.placeholder = defaults[key] || "";
+    input.value = custom[key] || "";
+    input.style.minWidth = "300px";
+    input.addEventListener("change", save);
+
+    row.append(label, input);
     wrap.appendChild(row);
   }
 }

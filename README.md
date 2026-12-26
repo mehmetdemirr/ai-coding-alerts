@@ -75,11 +75,11 @@ echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zshrc && source ~/.zshrc
 ### pipx / pip (any platform, incl. Windows)
 
 ```sh
-pipx install "git+https://github.com/mehmetdemirr/ai-coding-alerts.git@v0.6.0"
+pipx install "git+https://github.com/mehmetdemirr/ai-coding-alerts.git@v0.7.0"
 ai-alerts install
 ```
 
-Use a release tag for reproducible installs. Omit `@v0.6.0` only when you
+Use a release tag for reproducible installs. Omit `@v0.7.0` only when you
 intentionally want the mutable `main` branch.
 
 Requires Python 3.10+. Zero runtime dependencies — stdlib only.
@@ -262,13 +262,14 @@ Your original configs are restorable from
 git clone https://github.com/mehmetdemirr/ai-coding-alerts.git
 cd ai-coding-alerts
 make setup          # create .venv and install dev dependencies
+make format         # apply code formatting
 make check          # lint + tests
 make release-check  # lint + tests + Swift compile + verified wheel build
 ```
 
 If `make` is unavailable (for example on Windows), create a venv manually,
-install with `pip install -e ".[dev]"`, then run `python -m pytest` and
-`ruff check src tests`.
+install with `pip install -e ".[dev]"`, then run `python -m pytest`,
+`ruff format --check src tests` and `ruff check src tests`.
 
 CI runs the same checks on macOS, Linux and Windows with Python 3.10/3.13,
 compiles the Swift popup on macOS and verifies the wheel contents.

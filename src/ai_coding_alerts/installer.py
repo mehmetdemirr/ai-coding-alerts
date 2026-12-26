@@ -21,8 +21,7 @@ from . import config as cfg
 HOOK_MARKERS = ("ai-alerts", "ai-coding-alerts", "ai_coding_alerts")
 
 CLAUDE_NOTIFICATION_MATCHER = (
-    "agent_needs_input|elicitation_dialog|elicitation_url_dialog"
-    "|quota_auto_resume_stale|quota_auto_resume_disabled"
+    "agent_needs_input|elicitation_dialog|elicitation_url_dialog|quota_auto_resume_stale|quota_auto_resume_disabled"
 )
 DEVIN_QUESTION_MATCHER = "^ask_user_question$"
 
@@ -142,8 +141,7 @@ def backup_file(path: Path) -> Path | None:
 
 
 def write_json_file(path: Path, data: dict[str, Any]) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    cfg.atomic_write_text(path, json.dumps(data, ensure_ascii=False, indent=2) + "\n")
 
 
 def tool_installed(tool: str) -> bool:

@@ -57,6 +57,7 @@ def last_log_entry(aia_home):
 
 # ---------- normalization ----------
 
+
 def test_permission_payload_categorized_as_attention():
     alert = engine.normalize_event(
         "claude",
@@ -70,9 +71,7 @@ def test_permission_payload_categorized_as_attention():
 
 
 def test_stop_payload_categorized_as_complete():
-    alert = engine.normalize_event(
-        "devin", "Stop", {"hook_event_name": "Stop", "cwd": "/x/proj"}, cfg.load_config()
-    )
+    alert = engine.normalize_event("devin", "Stop", {"hook_event_name": "Stop", "cwd": "/x/proj"}, cfg.load_config())
     assert alert["category"] == "complete"
     assert "Devin" in alert["title"]
 
@@ -133,6 +132,7 @@ def test_details_included_when_enabled():
 
 # ---------- redaction ----------
 
+
 @pytest.mark.parametrize(
     "raw,hidden",
     [
@@ -164,6 +164,7 @@ def test_redaction_in_details():
 
 # ---------- foreign hook protection ----------
 
+
 def test_foreign_hook_detected_via_env(monkeypatch):
     monkeypatch.setenv("DEVIN_PROJECT_DIR", "/x")
     assert engine.is_foreign_devin_hook("claude", {"hook_event_name": "Stop"}) is True
@@ -185,6 +186,7 @@ def test_devin_tool_never_foreign():
 
 
 # ---------- emit flow ----------
+
 
 def test_emit_fires_all_channels(aia_home, platform):
     engine.emit_alert("test", "Stop", {"hook_event_name": "Stop", "session_id": "a"}, force=True)
@@ -216,9 +218,7 @@ def test_emit_after_dedupe_window(aia_home, platform):
     payload = {"hook_event_name": "Stop", "session_id": "dup2", "cwd": "/x"}
     engine.emit_alert("codex", "Stop", payload)
     engine.emit_alert("codex", "Stop", payload)
-    statuses = [
-        json.loads(line)["status"] for line in cfg.log_path().read_text().strip().splitlines()
-    ]
+    statuses = [json.loads(line)["status"] for line in cfg.log_path().read_text().strip().splitlines()]
     assert statuses == ["sent", "sent"]
 
 
@@ -269,6 +269,7 @@ def test_notification_skipped_when_popup_replaces(aia_home, platform):
 
 # ---------- payload parsing ----------
 
+
 def test_read_json_stdin_valid():
     assert engine.read_json_stdin('{"a": 1}') == {"a": 1}
 
@@ -289,6 +290,7 @@ def test_handle_hook_never_raises(aia_home, platform):
 
 
 # ---------- position and volume options ----------
+
 
 def test_popup_position_passed_through(aia_home, platform):
     cfg.set_config_value("popup_position", '"top"')

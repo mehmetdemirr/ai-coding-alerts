@@ -66,13 +66,7 @@ def test_install_preserves_existing_keys(tool_configs, aia_home):
 def test_install_preserves_user_hooks(tool_configs, aia_home):
     write(
         tool_configs["devin"],
-        {
-            "hooks": {
-                "PermissionRequest": [
-                    {"hooks": [{"type": "command", "command": "echo user-hook"}]}
-                ]
-            }
-        },
+        {"hooks": {"PermissionRequest": [{"hooks": [{"type": "command", "command": "echo user-hook"}]}]}},
     )
     installer.install(["devin"])
     entries = read(tool_configs["devin"])["hooks"]["PermissionRequest"]

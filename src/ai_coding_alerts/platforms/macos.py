@@ -93,13 +93,20 @@ class MacOSPlatform(Platform):
         if binary.exists() and os.access(binary, os.X_OK):
             command = [
                 str(binary),
-                "--kind", category,
-                "--title", title,
-                "--message", message,
-                "--subtitle", subtitle,
-                "--duration", str(options.get("duration", 8)),
-                "--width", str(options.get("width", 640) or 640),
-                "--height", str(options.get("height", 230) or 230),
+                "--kind",
+                category,
+                "--title",
+                title,
+                "--message",
+                message,
+                "--subtitle",
+                subtitle,
+                "--duration",
+                str(options.get("duration", 8)),
+                "--width",
+                str(options.get("width", 640) or 640),
+                "--height",
+                str(options.get("height", 230) or 230),
             ]
             flag_map = (("accent", "--accent"), ("button", "--button"), ("hint", "--hint"), ("position", "--position"))
             for key, flag in flag_map:

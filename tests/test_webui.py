@@ -7,6 +7,7 @@ import socket
 import threading
 import urllib.error
 import urllib.request
+from importlib.resources import files
 
 import pytest
 
@@ -235,3 +236,9 @@ def test_index_contains_viral_sound_browser(server):
     assert "viral-list" in html
     assert "downloadViral" in html
     assert "Turkish viral sounds" in html
+
+
+def test_ui_renders_dynamic_content_without_innerhtml():
+    html = files("ai_coding_alerts").joinpath("assets/webui.html").read_text(encoding="utf-8")
+    assert "innerHTML" not in html
+    assert "replaceChildren" in html

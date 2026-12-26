@@ -8,6 +8,7 @@ best-effort and degrade gracefully.
 from __future__ import annotations
 
 import contextlib
+import json
 import time
 
 from .. import config as cfg
@@ -38,6 +39,7 @@ class WindowsPlatform(Platform):
 
     def notify(self, title: str, message: str, subtitle: str = "") -> bool:
         body = message if not subtitle else f"{subtitle} - {message}"
+
         def esc(text: str) -> str:
             return text.replace("`", "``").replace('"', '`"').replace("$", "`$")
 
@@ -66,8 +68,8 @@ class WindowsPlatform(Platform):
 
             path = Path(sound_name).expanduser()
             if path.exists() and path.suffix.lower() == ".wav":
-                escaped = str(path).replace("'", "\\'")
-                code = f"import winsound;winsound.PlaySound(r'{escaped}',winsound.SND_FILENAME)"
+                quoted = json.dumps(str(path))
+                code = f"import winsound;winsound.PlaySound({quoted},winsound.SND_FILENAME)"
             else:
                 # winsound only plays wav; non-wav custom files unsupported on Windows
                 code = ""
@@ -77,10 +79,7 @@ class WindowsPlatform(Platform):
                 "complete": "SystemAsterisk",
                 "info": "SystemDefault",
             }.get(category, "SystemDefault")
-            code = (
-                "import winsound,time;"
-                f"winsound.PlaySound('{alias}',winsound.SND_ALIAS);"
-            )
+            code = f"import winsound,time;winsound.PlaySound('{alias}',winsound.SND_ALIAS);"
         if not code:
             return False
         try:
