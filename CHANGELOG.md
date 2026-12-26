@@ -4,6 +4,12 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.5.2] - 2026-12-25
+
+### Fixed
+- Switch pills stretched across the whole row after the v0.5.1 label fix —
+  the row's `flex: 1` label rule now excludes the switch.
+
 ## [0.5.1] - 2026-12-25
 
 ### Fixed
