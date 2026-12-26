@@ -18,7 +18,7 @@
   }
   header {
     padding: 22px 28px 14px; border-bottom: 1px solid var(--border);
-    display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap;
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
     position: sticky; top: 0; background: var(--bg); z-index: 10;
   }
   header h1 { font-size: 20px; font-weight: 700; }
@@ -55,6 +55,8 @@
   button.ghost { background: var(--card2); color: var(--text); border: 1px solid var(--border); }
   button.warn { background: var(--card2); color: var(--red); border: 1px solid var(--border); }
   button:hover { filter: brightness(1.12); }
+  .langbtn { padding: 4px 9px; font-size: 11.5px; }
+  .langbtn.active { background: var(--blue); color: #fff; border-color: var(--blue); }
   .switch { position: relative; width: 46px; height: 27px; flex-shrink: 0; }
   .switch input { opacity: 0; width: 0; height: 0; }
   .slider-t {
@@ -94,7 +96,7 @@
   .filedrop {
     border: 1.5px dashed var(--border); border-radius: 10px; padding: 13px;
     text-align: center; color: var(--muted); font-size: 12.5px; cursor: pointer;
-    transition: border-color .2s;
+    transition: border-color .2s; margin-top: 12px;
   }
   .filedrop:hover, .filedrop.over { border-color: var(--blue); color: var(--text); }
   input[type=file] { display: none; }
@@ -109,103 +111,106 @@
   <span class="spacer"></span>
   <div class="snooze-row">
     <span id="snooze-state"></span>
-    <button class="ghost" onclick="snooze(15)">Snooze 15m</button>
+    <button class="ghost" onclick="snooze(15)" data-i18n="snooze15">Snooze 15m</button>
     <button class="ghost" onclick="snooze(60)">1h</button>
-    <button class="ghost" onclick="unsnooze()">Unsnooze</button>
+    <button class="ghost" onclick="unsnooze()" data-i18n="unsnooze">Unsnooze</button>
+  </div>
+  <div>
+    <button class="ghost langbtn" id="lang-en" onclick="setLang('en')">EN</button><button class="ghost langbtn" id="lang-tr" onclick="setLang('tr')">TR</button>
   </div>
 </header>
 <main>
   <section>
-    <h2>Status</h2>
-    <div class="desc">Hook installation per agent — alerts fire in new sessions only.</div>
+    <h2 data-i18n="status">Status</h2>
+    <div class="desc" data-i18n="status.d">Hook installation per agent — alerts fire in new sessions only.</div>
     <div class="badges" id="hook-badges"></div>
   </section>
 
   <section>
-    <h2>General</h2>
-    <div class="row"><label>Enabled<small>Master switch for all alerts</small></label>
+    <h2 data-i18n="general">General</h2>
+    <div class="row"><label><span data-i18n="enabled">Enabled</span><small data-i18n="enabled.d">Master switch for all alerts</small></label>
       <span class="switch"><input type="checkbox" id="enabled" onchange="save()"><span class="slider-t"></span></span></div>
-    <div class="row"><label>Sound<small>Play category sounds</small></label>
+    <div class="row"><label><span data-i18n="sound">Sound</span><small data-i18n="sound.d">Play category sounds</small></label>
       <span class="switch"><input type="checkbox" id="sound" onchange="save()"><span class="slider-t"></span></span></div>
-    <div class="row"><label>Notifications<small>System notification alongside the popup</small></label>
+    <div class="row"><label><span data-i18n="notifications">Notifications</span><small data-i18n="notifications.d">System notification alongside the popup</small></label>
       <span class="switch"><input type="checkbox" id="notifications" onchange="save()"><span class="slider-t"></span></span></div>
-    <div class="row"><label>Big popup<small>The large always-on-top overlay</small></label>
+    <div class="row"><label><span data-i18n="bigpopup">Big popup</span><small data-i18n="bigpopup.d">The large always-on-top overlay</small></label>
       <span class="switch"><input type="checkbox" id="popup" onchange="save()"><span class="slider-t"></span></span></div>
   </section>
 
   <section>
-    <h2>Sounds</h2>
-    <div class="desc">Pick a system sound or a file path — mp3, wav, aiff, m4a work on macOS/Linux (wav only on Windows). Upload your own below.</div>
-    <div class="row"><label>Volume<small>Playback volume for all alert sounds</small></label>
+    <h2 data-i18n="sounds">Sounds</h2>
+    <div class="desc" data-i18n="sounds.d">Pick a system sound or a file path — mp3, wav, aiff, m4a work on macOS/Linux (wav only on Windows). Upload your own below.</div>
+    <div class="row"><label><span data-i18n="volume">Volume</span><small data-i18n="volume.d">Playback volume for all alert sounds</small></label>
       <input type="range" min="5" max="100" step="5" id="sound_volume" oninput="slid(this,'v-vol','%')" onchange="save()"><span class="val" id="v-vol"></span></div>
     <div class="grid3" id="sound-cards"></div>
     <div class="filedrop" id="filedrop" onclick="document.getElementById('fileinput').click()">
-      Drop an audio file here or click to upload
+      <span data-i18n="filedrop">Drop an audio file here or click to upload</span>
       <input type="file" id="fileinput" accept="audio/*,.mp3,.wav,.aiff,.m4a,.ogg" onchange="uploadSound(this.files[0])">
     </div>
   </section>
 
   <section>
-    <h2>Popup</h2>
-    <div class="row"><label>Attention duration<small>0 = stays until dismissed</small></label>
+    <h2 data-i18n="popup">Popup</h2>
+    <div class="row"><label><span data-i18n="dur.attention">Attention duration</span><small data-i18n="dur.attention.d">0 = stays until dismissed</small></label>
       <input type="range" min="0" max="30" step="1" id="dur-attention" oninput="slid(this,'v-dur-attention','s')" onchange="save()"><span class="val" id="v-dur-attention"></span></div>
-    <div class="row"><label>Complete duration<small>Auto-close after N seconds</small></label>
+    <div class="row"><label><span data-i18n="dur.complete">Complete duration</span><small data-i18n="dur.complete.d">Auto-close after N seconds</small></label>
       <input type="range" min="1" max="30" step="1" id="dur-complete" oninput="slid(this,'v-dur-complete','s')" onchange="save()"><span class="val" id="v-dur-complete"></span></div>
-    <div class="row"><label>Width<small>Popup width in points</small></label>
+    <div class="row"><label><span data-i18n="width">Width</span><small data-i18n="width.d">Popup width in points</small></label>
       <input type="range" min="400" max="1200" step="20" id="size-width" oninput="slid(this,'v-size-width','px')" onchange="save()"><span class="val" id="v-size-width"></span></div>
-    <div class="row"><label>Height<small>Popup height in points</small></label>
+    <div class="row"><label><span data-i18n="height">Height</span><small data-i18n="height.d">Popup height in points</small></label>
       <input type="range" min="150" max="500" step="10" id="size-height" oninput="slid(this,'v-size-height','px')" onchange="save()"><span class="val" id="v-size-height"></span></div>
-    <div class="row"><label>Accent colors<small>Per category — reset uses the default</small></label>
+    <div class="row"><label><span data-i18n="colors">Accent colors</span><small data-i18n="colors.d">Per category — reset uses the default</small></label>
       <div style="display:flex;gap:8px;align-items:center">
         <input type="color" id="color-attention" onchange="save()" title="attention">
         <input type="color" id="color-complete" onchange="save()" title="complete">
         <input type="color" id="color-info" onchange="save()" title="info">
-        <button class="ghost" style="padding:4px 9px;font-size:11px" onclick="resetColors()">reset</button>
+        <button class="ghost" style="padding:4px 9px;font-size:11px" onclick="resetColors()" data-i18n="reset">reset</button>
       </div></div>
-    <div class="row"><label>Position<small>Where the popup appears on screen</small></label>
+    <div class="row"><label><span data-i18n="position">Position</span><small data-i18n="position.d">Where the popup appears on screen</small></label>
       <select id="popup_position" onchange="save()">
-        <option value="center">center</option>
-        <option value="top">top</option>
-        <option value="bottom">bottom</option>
+        <option value="center" data-i18n="pos.center">center</option>
+        <option value="top" data-i18n="pos.top">top</option>
+        <option value="bottom" data-i18n="pos.bottom">bottom</option>
       </select></div>
-    <div class="row"><label>All screens<small>Mirror the popup on every display</small></label>
+    <div class="row"><label><span data-i18n="allscreens">All screens</span><small data-i18n="allscreens.d">Mirror the popup on every display</small></label>
       <span class="switch"><input type="checkbox" id="popup_all_screens" onchange="save()"><span class="slider-t"></span></span></div>
-    <div class="row"><label>Button text<small>Empty = default “OK”</small></label>
+    <div class="row"><label><span data-i18n="buttontext">Button text</span><small data-i18n="buttontext.d">Empty = default “OK”</small></label>
       <input type="text" id="popup_button" placeholder="OK" onchange="save()"></div>
-    <div class="row"><label>Hint text<small>Empty = default dismiss hint</small></label>
+    <div class="row"><label><span data-i18n="hinttext">Hint text</span><small data-i18n="hinttext.d">Empty = default dismiss hint</small></label>
       <input type="text" id="popup_hint" placeholder="Click or press Esc to dismiss" onchange="save()"></div>
     <div class="row"><label></label>
-      <button onclick="test('permission')">Preview permission popup</button>
-      <button class="ghost" onclick="test('complete')">Preview complete popup</button></div>
+      <button onclick="test('permission')" data-i18n="preview.perm">Preview permission popup</button>
+      <button class="ghost" onclick="test('complete')" data-i18n="preview.comp">Preview complete popup</button></div>
   </section>
 
   <section>
-    <h2>Behavior</h2>
-    <div class="row"><label>Focus app on attention<small>Activate the agent’s app when it needs you</small></label>
+    <h2 data-i18n="behavior">Behavior</h2>
+    <div class="row"><label><span data-i18n="focus.att">Focus app on attention</span><small data-i18n="focus.att.d">Activate the agent’s app when it needs you</small></label>
       <span class="switch"><input type="checkbox" id="focus_attention" onchange="save()"><span class="slider-t"></span></span></div>
-    <div class="row"><label>Focus app on complete<small>Activate the agent’s app when it finishes</small></label>
+    <div class="row"><label><span data-i18n="focus.comp">Focus app on complete</span><small data-i18n="focus.comp.d">Activate the agent’s app when it finishes</small></label>
       <span class="switch"><input type="checkbox" id="focus_complete" onchange="save()"><span class="slider-t"></span></span></div>
-    <div class="row"><label>Suppress when frontmost<small>Skip alerts while you are already looking at the agent</small></label>
+    <div class="row"><label><span data-i18n="suppress">Suppress when frontmost</span><small data-i18n="suppress.d">Skip alerts while you are already looking at the agent</small></label>
       <span class="switch"><input type="checkbox" id="suppress_when_frontmost" onchange="save()"><span class="slider-t"></span></span></div>
-    <div class="row"><label>Include details<small>Show redacted command/response snippets in alerts (privacy-sensitive)</small></label>
+    <div class="row"><label><span data-i18n="details">Include details</span><small data-i18n="details.d">Show redacted command/response snippets in alerts (privacy-sensitive)</small></label>
       <span class="switch"><input type="checkbox" id="include_details" onchange="save()"><span class="slider-t"></span></span></div>
-    <div class="row"><label>Dedupe window<small>Ignore repeat alerts within N seconds</small></label>
+    <div class="row"><label><span data-i18n="dedupe">Dedupe window</span><small data-i18n="dedupe.d">Ignore repeat alerts within N seconds</small></label>
       <input type="range" min="0" max="15" step="1" id="dedupe_seconds" oninput="slid(this,'v-dedupe','s')" onchange="save()"><span class="val" id="v-dedupe"></span></div>
   </section>
 
   <section>
-    <h2>Messages</h2>
-    <div class="desc">Customize alert texts. Placeholders: <span class="mono">{label}</span> <span class="mono">{tool_name}</span> <span class="mono">{project}</span></div>
+    <h2 data-i18n="messages">Messages</h2>
+    <div class="desc"><span data-i18n="messages.d">Customize alert texts. Placeholders:</span> <span class="mono">{label}</span> <span class="mono">{tool_name}</span> <span class="mono">{project}</span></div>
     <div id="message-inputs"></div>
   </section>
 
   <section>
-    <h2>Test</h2>
-    <div class="desc">Fire real alerts exactly as the agents would trigger them.</div>
+    <h2 data-i18n="test">Test</h2>
+    <div class="desc" data-i18n="test.d">Fire real alerts exactly as the agents would trigger them.</div>
     <div class="row"><label></label>
-      <button onclick="test('permission')">Test permission alert</button>
-      <button class="ghost" onclick="test('complete')">Test completion alert</button></div>
-    <div class="row"><label>Config file<small>Raw location on disk</small></label>
+      <button onclick="test('permission')" data-i18n="test.perm">Test permission alert</button>
+      <button class="ghost" onclick="test('complete')" data-i18n="test.comp">Test completion alert</button></div>
+    <div class="row"><label><span data-i18n="configfile">Config file</span><small data-i18n="configfile.d">Raw location on disk</small></label>
       <span class="mono" id="config-path"></span></div>
   </section>
 </main>
@@ -215,13 +220,144 @@
 const TOKEN = location.pathname.split("/")[1];
 let state = null;
 
+const I18N = {
+  en: {
+    "title": "AI Coding Alerts — Settings",
+    "snooze15": "Snooze 15m", "unsnooze": "Unsnooze",
+    "status": "Status", "status.d": "Hook installation per agent — alerts fire in new sessions only.",
+    "general": "General",
+    "enabled": "Enabled", "enabled.d": "Master switch for all alerts",
+    "sound": "Sound", "sound.d": "Play category sounds",
+    "notifications": "Notifications", "notifications.d": "System notification alongside the popup",
+    "bigpopup": "Big popup", "bigpopup.d": "The large always-on-top overlay",
+    "sounds": "Sounds", "sounds.d": "Pick a system sound or a file path — mp3, wav, aiff, m4a work on macOS/Linux (wav only on Windows). Upload your own below.",
+    "volume": "Volume", "volume.d": "Playback volume for all alert sounds",
+    "filedrop": "Drop an audio file here or click to upload",
+    "popup": "Popup",
+    "dur.attention": "Attention duration", "dur.attention.d": "0 = stays until dismissed",
+    "dur.complete": "Complete duration", "dur.complete.d": "Auto-close after N seconds",
+    "width": "Width", "width.d": "Popup width in points",
+    "height": "Height", "height.d": "Popup height in points",
+    "colors": "Accent colors", "colors.d": "Per category — reset uses the default",
+    "reset": "reset",
+    "position": "Position", "position.d": "Where the popup appears on screen",
+    "pos.center": "center", "pos.top": "top", "pos.bottom": "bottom",
+    "allscreens": "All screens", "allscreens.d": "Mirror the popup on every display",
+    "buttontext": "Button text", "buttontext.d": "Empty = default “OK”",
+    "hinttext": "Hint text", "hinttext.d": "Empty = default dismiss hint",
+    "preview.perm": "Preview permission popup", "preview.comp": "Preview complete popup",
+    "behavior": "Behavior",
+    "focus.att": "Focus app on attention", "focus.att.d": "Activate the agent’s app when it needs you",
+    "focus.comp": "Focus app on complete", "focus.comp.d": "Activate the agent’s app when it finishes",
+    "suppress": "Suppress when frontmost", "suppress.d": "Skip alerts while you are already looking at the agent",
+    "details": "Include details", "details.d": "Show redacted command/response snippets in alerts (privacy-sensitive)",
+    "dedupe": "Dedupe window", "dedupe.d": "Ignore repeat alerts within N seconds",
+    "messages": "Messages", "messages.d": "Customize alert texts. Placeholders:",
+    "test": "Test", "test.d": "Fire real alerts exactly as the agents would trigger them.",
+    "test.perm": "Test permission alert", "test.comp": "Test completion alert",
+    "configfile": "Config file", "configfile.d": "Raw location on disk",
+    "cat.attention": "attention", "cat.complete": "complete", "cat.info": "info",
+    "snd.system": "system", "snd.uploaded": "uploaded", "snd.none": "(no sounds found — upload one)",
+    "snd.custompath": "or custom file path…", "snd.play": "▶ play",
+    "notinstalled": "(not installed)",
+    "msg.attention_permission_title": "Permission title", "msg.attention_permission_message": "Permission message",
+    "msg.attention_input_title": "Input-needed title", "msg.attention_input_message": "Input-needed message",
+    "msg.complete_title": "Complete title", "msg.complete_message": "Complete message",
+    "toast.saved": "Saved", "toast.savefail": "Save failed",
+    "toast.perm": "Permission alert fired", "toast.comp": "Completion alert fired",
+    "toast.nosound": "Could not play sound",
+    "toast.snoozed": "Snoozed {m}m", "toast.unsnooze": "Snooze cleared",
+    "toast.uploaded": "Uploaded {n}", "toast.uploadfail": "Upload failed",
+    "snooze.state": "snoozed {m}m",
+  },
+  tr: {
+    "title": "AI Coding Alerts — Ayarlar",
+    "snooze15": "15 dk sustur", "unsnooze": "Susturmayı kaldır",
+    "status": "Durum", "status.d": "Ajan başına hook kurulumu — alert'ler yalnızca yeni oturumlarda çalışır.",
+    "general": "Genel",
+    "enabled": "Açık", "enabled.d": "Tüm alert'ler için ana şalter",
+    "sound": "Ses", "sound.d": "Kategori seslerini çal",
+    "notifications": "Bildirimler", "notifications.d": "Popup'la birlikte sistem bildirimi",
+    "bigpopup": "Büyük popup", "bigpopup.d": "Her zaman üstte duran büyük uyarı penceresi",
+    "sounds": "Sesler", "sounds.d": "Sistem sesi ya da dosya yolu seç — macOS/Linux'ta mp3, wav, aiff, m4a çalışır (Windows'ta yalnız wav). Kendi sesini aşağıdan yükle.",
+    "volume": "Ses seviyesi", "volume.d": "Tüm alert seslerinin yüksekliği",
+    "filedrop": "Ses dosyasını buraya bırak ya da tıklayıp yükle",
+    "popup": "Popup",
+    "dur.attention": "Dikkat süresi", "dur.attention.d": "0 = kapatılana kadar kalır",
+    "dur.complete": "Bitiş süresi", "dur.complete.d": "N saniye sonra kendiliğinden kapanır",
+    "width": "Genişlik", "width.d": "Popup genişliği (point)",
+    "height": "Yükseklik", "height.d": "Popup yüksekliği (point)",
+    "colors": "Vurgu renkleri", "colors.d": "Kategori başına — sıfırlama varsayılana döner",
+    "reset": "sıfırla",
+    "position": "Konum", "position.d": "Popup'ın ekrandaki konumu",
+    "pos.center": "ortada", "pos.top": "üstte", "pos.bottom": "altta",
+    "allscreens": "Tüm ekranlar", "allscreens.d": "Popup'ı her ekranda göster",
+    "buttontext": "Buton metni", "buttontext.d": "Boş = varsayılan “OK”",
+    "hinttext": "İpucu metni", "hinttext.d": "Boş = varsayılan kapatma ipucu",
+    "preview.perm": "İzin popup'ını önizle", "preview.comp": "Bitiş popup'ını önizle",
+    "behavior": "Davranış",
+    "focus.att": "Dikkatte uygulamayı öne getir", "focus.att.d": "Ajan seni beklediğinde uygulamasını etkinleştir",
+    "focus.comp": "Bitişte uygulamayı öne getir", "focus.comp.d": "Ajan işini bitirdiğinde uygulamasını etkinleştir",
+    "suppress": "Uygulama öndeyken sustur", "suppress.d": "Zaten ajana bakıyorken alert'leri atla",
+    "details": "Ayrıntıları dahil et", "details.d": "Alert'lerde sansürlenmiş komut/cevap özetleri göster (gizlilik hassas)",
+    "dedupe": "Tekrar penceresi", "dedupe.d": "N saniye içindeki tekrar alert'leri yoksay",
+    "messages": "Mesajlar", "messages.d": "Alert metinlerini özelleştir. Yer tutucular:",
+    "test": "Test", "test.d": "Ajanların tetiklediği gibi gerçek alert'ler gönder.",
+    "test.perm": "İzin alert'ini test et", "test.comp": "Bitiş alert'ini test et",
+    "configfile": "Config dosyası", "configfile.d": "Diskteki konumu",
+    "cat.attention": "dikkat", "cat.complete": "bitiş", "cat.info": "bilgi",
+    "snd.system": "sistem", "snd.uploaded": "yüklenen", "snd.none": "(ses bulunamadı — bir tane yükle)",
+    "snd.custompath": "ya da dosya yolu…", "snd.play": "▶ çal",
+    "notinstalled": "(kurulu değil)",
+    "msg.attention_permission_title": "İzin başlığı", "msg.attention_permission_message": "İzin mesajı",
+    "msg.attention_input_title": "Girdi başlığı", "msg.attention_input_message": "Girdi mesajı",
+    "msg.complete_title": "Bitiş başlığı", "msg.complete_message": "Bitiş mesajı",
+    "toast.saved": "Kaydedildi", "toast.savefail": "Kaydetme başarısız",
+    "toast.perm": "İzin alert'i gönderildi", "toast.comp": "Bitiş alert'i gönderildi",
+    "toast.nosound": "Ses çalınamadı",
+    "toast.snoozed": "{m} dk susturuldu", "toast.unsnooze": "Susturma kaldırıldı",
+    "toast.uploaded": "{n} yüklendi", "toast.uploadfail": "Yükleme başarısız",
+    "snooze.state": "{m} dk susturuldu",
+  },
+};
+
+let lang = localStorage.getItem("aia-lang")
+  || ((navigator.language || "en").toLowerCase().startsWith("tr") ? "tr" : "en");
+
+function t(key, vars) {
+  let s = (I18N[lang] && I18N[lang][key]) ?? I18N.en[key] ?? key;
+  if (vars) for (const [k, v] of Object.entries(vars)) s = s.replace("{" + k + "}", v);
+  return s;
+}
+
+function translateStatic() {
+  document.documentElement.lang = lang;
+  document.title = t("title");
+  document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = t(el.dataset.i18n); });
+  document.getElementById("lang-en").classList.toggle("active", lang === "en");
+  document.getElementById("lang-tr").classList.toggle("active", lang === "tr");
+}
+
+function applyLang() {
+  translateStatic();
+  if (state) {
+    renderSounds(state.config);
+    renderHooks();
+    renderMessages(state.config);
+    refreshSnooze();
+  }
+}
+
+function setLang(l) {
+  lang = l;
+  localStorage.setItem("aia-lang", l);
+  applyLang();
+}
+
 const MESSAGE_KEYS = [
-  ["attention_permission_title", "Permission title"],
-  ["attention_permission_message", "Permission message"],
-  ["attention_input_title", "Input-needed title"],
-  ["attention_input_message", "Input-needed message"],
-  ["complete_title", "Complete title"],
-  ["complete_message", "Complete message"],
+  "attention_permission_title", "attention_permission_message",
+  "attention_input_title", "attention_input_message",
+  "complete_title", "complete_message",
 ];
 const DEFAULT_COLORS = { attention: "#ff9f0a", complete: "#30d158", info: "#0a84ff" };
 
@@ -229,10 +365,10 @@ function api(path, opts) {
   return fetch(`/${TOKEN}/api${path}`, opts).then(r => r.json());
 }
 function toast(msg, error) {
-  const t = document.getElementById("toast");
-  t.textContent = msg;
-  t.className = "toast show" + (error ? " error" : "");
-  setTimeout(() => t.className = "toast", 1800);
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.className = "toast show" + (error ? " error" : "");
+  setTimeout(() => el.className = "toast", 1800);
 }
 function slid(input, valId, unit) {
   document.getElementById(valId).textContent = input.value + (unit === "s" ? "s" : "");
@@ -269,6 +405,7 @@ async function load() {
   document.getElementById("popup_button").value = c.popup_button || "";
   document.getElementById("popup_hint").value = c.popup_hint || "";
 
+  translateStatic();
   renderSounds(c);
   renderHooks();
   renderMessages(c);
@@ -284,19 +421,19 @@ function renderSounds(c) {
     div.className = "cat-card";
     const sounds = state.sounds;
     const options = [];
-    for (const name of sounds.system) options.push(`<option value="${name}">${name} (system)</option>`);
-    for (const f of sounds.user) options.push(`<option value="${f.path}">${f.name} (uploaded)</option>`);
-    if (!options.length) options.push(`<option value="">(no sounds found — upload one)</option>`);
+    for (const name of sounds.system) options.push(`<option value="${name}">${name} (${t("snd.system")})</option>`);
+    for (const f of sounds.user) options.push(`<option value="${f.path}">${f.name} (${t("snd.uploaded")})</option>`);
+    if (!options.length) options.push(`<option value="">${t("snd.none")}</option>`);
     const current = (c.sounds||{})[cat] || "";
     const isCustom = current && !options.some(o => o.includes(`value="${current}"`));
-    div.innerHTML = `<h3><span class="dot" style="background:${color}"></span>${cat}</h3>
+    div.innerHTML = `<h3><span class="dot" style="background:${color}"></span>${t("cat."+cat)}</h3>
       <select id="snd-${cat}" onchange="save()">
         ${options}
-        ${isCustom ? `<option value="${current}">${current} (path)</option>` : ""}
+        ${isCustom ? `<option value="${current}">${current}</option>` : ""}
       </select>
-      <input type="text" id="sndpath-${cat}" placeholder="or custom file path…" value="${isCustom ? current : ""}" onchange="customPath('${cat}')">
+      <input type="text" id="sndpath-${cat}" placeholder="${t("snd.custompath")}" value="${isCustom ? current : ""}" onchange="customPath('${cat}')">
       <div class="btnrow">
-        <button class="ghost" onclick="previewSound('${cat}')">▶ play</button>
+        <button class="ghost" onclick="previewSound('${cat}')">${t("snd.play")}</button>
       </div>`;
     wrap.appendChild(div);
     const sel = document.getElementById("snd-"+cat);
@@ -315,7 +452,7 @@ function renderHooks() {
   for (const [tool, info] of Object.entries(state.hooks)) {
     const b = document.createElement("span");
     b.className = "badge";
-    b.innerHTML = `<span class="dot ${info.installed ? "ok" : "no"}"></span>${tool} ${info.installed ? "" : "(not installed)"}`;
+    b.innerHTML = `<span class="dot ${info.installed ? "ok" : "no"}"></span>${tool} ${info.installed ? "" : t("notinstalled")}`;
     wrap.appendChild(b);
   }
 }
@@ -325,10 +462,10 @@ function renderMessages(c) {
   wrap.innerHTML = "";
   const custom = c.messages || {};
   const defaults = state.default_messages || {};
-  for (const [key, label] of MESSAGE_KEYS) {
+  for (const key of MESSAGE_KEYS) {
     const row = document.createElement("div");
     row.className = "row";
-    row.innerHTML = `<label>${label}<small class="mono">${key}</small></label>
+    row.innerHTML = `<label><span>${t("msg."+key)}</span><small class="mono">${key}</small></label>
       <input type="text" id="msg-${key}" data-key="${key}" placeholder="${defaults[key]||""}" value="${custom[key]||""}" onchange="save()" style="min-width:300px">`;
     wrap.appendChild(row);
   }
@@ -380,8 +517,8 @@ function save() {
       headers: {"Content-Type": "application/json"},
       body: JSON.stringify(body),
     });
-    if (res.ok) toast("Saved");
-    else toast("Save failed", true);
+    if (res.ok) toast(t("toast.saved"));
+    else toast(t("toast.savefail"), true);
   }, 250);
 }
 
@@ -395,7 +532,7 @@ function resetColors() {
 
 async function test(kind) {
   await api("/test/" + kind, {method: "POST"});
-  toast(kind === "permission" ? "Permission alert fired" : "Completion alert fired");
+  toast(kind === "permission" ? t("toast.perm") : t("toast.comp"));
 }
 async function previewSound(cat) {
   const custom = document.getElementById("sndpath-"+cat);
@@ -404,20 +541,20 @@ async function previewSound(cat) {
     method: "POST", headers: {"Content-Type": "application/json"},
     body: JSON.stringify({sound: val, category: cat}),
   });
-  if (!res.ok) toast("Could not play sound", true);
+  if (!res.ok) toast(t("toast.nosound"), true);
 }
 async function snooze(minutes) {
   await api("/snooze", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({minutes})});
-  toast(`Snoozed ${minutes}m`); refreshSnooze();
+  toast(t("toast.snoozed", {m: minutes})); refreshSnooze();
 }
 async function unsnooze() {
   await api("/unsnooze", {method: "POST"});
-  toast("Snooze cleared"); refreshSnooze();
+  toast(t("toast.unsnooze")); refreshSnooze();
 }
 async function refreshSnooze() {
   const res = await api("/snooze-state");
   document.getElementById("snooze-state").textContent = res.remaining > 0
-    ? `snoozed ${Math.ceil(res.remaining/60)}m` : "";
+    ? t("snooze.state", {m: Math.ceil(res.remaining/60)}) : "";
 }
 
 async function uploadSound(file) {
@@ -425,8 +562,8 @@ async function uploadSound(file) {
   const res = await fetch(`/${TOKEN}/api/sound/upload?name=${encodeURIComponent(file.name)}`, {
     method: "POST", body: file,
   }).then(r => r.json());
-  if (res.ok) { toast(`Uploaded ${res.name}`); load(); }
-  else toast(res.error || "Upload failed", true);
+  if (res.ok) { toast(t("toast.uploaded", {n: res.name})); load(); }
+  else toast(res.error || t("toast.uploadfail"), true);
 }
 const drop = document.getElementById("filedrop");
 drop.addEventListener("dragover", e => { e.preventDefault(); drop.classList.add("over"); });
