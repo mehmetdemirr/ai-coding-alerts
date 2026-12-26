@@ -222,7 +222,7 @@ welche Kanäle auf deinem Rechner verfügbar sind. Installiere unter Linux
 Jeder Agent stellt Lifecycle-Hooks bereit, die als Shell-Befehle ausgeführt
 werden:
 
-- **Devin** — `PermissionRequest`, `Stop` (`~/.config/devin/config.json`)
+- **Devin** — `PermissionRequest`, `PreToolUse` (`ask_user_question`-Eingabeaufforderungen), `Stop` (`~/.config/devin/config.json`)
 - **Claude Code** — `PermissionRequest`, `Notification` (Input-/Elicitation-/
   Quota-Events), `Stop` (`~/.claude/settings.json`)
 - **Codex** — `PermissionRequest`, `Stop` (`~/.codex/hooks.json`)

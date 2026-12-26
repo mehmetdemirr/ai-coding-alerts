@@ -11,6 +11,8 @@ All notable changes to this project are documented here. The format follows
   of tracking mutable `main`; set `AI_ALERTS_REF` to override the ref.
 
 ### Fixed
+- Devin `ask_user_question` prompts now trigger input-needed attention alerts
+  through a matched `PreToolUse` hook.
 - Linux and Windows popup cleanup now validate the stored process identity
   before terminating it, avoiding stale PID reuse killing unrelated processes.
 

@@ -215,7 +215,7 @@ exactamente qué canales están disponibles en tu máquina. En Linux, instala
 
 Cada agente expone hooks de ciclo de vida ejecutados como comandos de shell:
 
-- **Devin** — `PermissionRequest`, `Stop` (`~/.config/devin/config.json`)
+- **Devin** — `PermissionRequest`, `PreToolUse` (solicitudes de entrada `ask_user_question`), `Stop` (`~/.config/devin/config.json`)
 - **Claude Code** — `PermissionRequest`, `Notification` (eventos de
   entrada/elicitación/cuota), `Stop` (`~/.claude/settings.json`)
 - **Codex** — `PermissionRequest`, `Stop` (`~/.codex/hooks.json`)

@@ -221,7 +221,7 @@ nécessite `python3-tk`).
 
 Chaque agent expose des hooks de cycle de vie exécutés comme commandes shell :
 
-- **Devin** — `PermissionRequest`, `Stop` (`~/.config/devin/config.json`)
+- **Devin** — `PermissionRequest`, `PreToolUse` (invites de saisie `ask_user_question`), `Stop` (`~/.config/devin/config.json`)
 - **Claude Code** — `PermissionRequest`, `Notification` (événements de
   saisie/élicitation/quota), `Stop` (`~/.claude/settings.json`)
 - **Codex** — `PermissionRequest`, `Stop` (`~/.codex/hooks.json`)

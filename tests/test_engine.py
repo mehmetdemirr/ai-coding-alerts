@@ -84,6 +84,17 @@ def test_notification_type_attention():
     assert alert["category"] == "attention"
 
 
+def test_devin_question_prompt_categorized_as_attention():
+    alert = engine.normalize_event(
+        "devin",
+        "PreToolUse",
+        {"hook_event_name": "PreToolUse", "tool_name": "ask_user_question"},
+        cfg.load_config(),
+    )
+    assert alert["category"] == "attention"
+    assert "input" in alert["title"].lower() or "girdi" in alert["title"].lower()
+
+
 def test_unknown_event_is_info():
     alert = engine.normalize_event("codex", "", {"hook_event_name": "SessionStart"}, cfg.load_config())
     assert alert["category"] == "info"

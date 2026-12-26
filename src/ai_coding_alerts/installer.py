@@ -24,6 +24,7 @@ CLAUDE_NOTIFICATION_MATCHER = (
     "agent_needs_input|elicitation_dialog|elicitation_url_dialog"
     "|quota_auto_resume_stale|quota_auto_resume_disabled"
 )
+DEVIN_QUESTION_MATCHER = "^ask_user_question$"
 
 
 def devin_config_path() -> Path:
@@ -41,7 +42,7 @@ def codex_config_path() -> Path:
 TOOL_SPECS: dict[str, dict[str, Any]] = {
     "devin": {
         "config_path": devin_config_path,
-        "events": {"PermissionRequest": None, "Stop": None},
+        "events": {"PermissionRequest": None, "PreToolUse": DEVIN_QUESTION_MATCHER, "Stop": None},
         "detect_binaries": ["devin"],
     },
     "claude": {

@@ -45,7 +45,8 @@ def test_install_creates_hooks_from_scratch(tool_configs, aia_home):
         data = read(tool_configs[tool])
         assert "hooks" in data
     devin = read(tool_configs["devin"])
-    assert set(devin["hooks"]) == {"PermissionRequest", "Stop"}
+    assert set(devin["hooks"]) == {"PermissionRequest", "PreToolUse", "Stop"}
+    assert devin["hooks"]["PreToolUse"][0]["matcher"] == "^ask_user_question$"
     claude = read(tool_configs["claude"])
     assert set(claude["hooks"]) == {"PermissionRequest", "Notification", "Stop"}
     notification = claude["hooks"]["Notification"][0]

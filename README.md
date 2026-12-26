@@ -206,7 +206,7 @@ best popup experience (the tkinter fallback needs `python3-tk`).
 
 Each agent exposes lifecycle hooks executed as shell commands:
 
-- **Devin** — `PermissionRequest`, `Stop` (`~/.config/devin/config.json`)
+- **Devin** — `PermissionRequest`, `PreToolUse` (`ask_user_question` input prompts), `Stop` (`~/.config/devin/config.json`)
 - **Claude Code** — `PermissionRequest`, `Notification` (input/elicitation/quota
   events), `Stop` (`~/.claude/settings.json`)
 - **Codex** — `PermissionRequest`, `Stop` (`~/.codex/hooks.json`)

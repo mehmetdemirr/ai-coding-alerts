@@ -207,7 +207,7 @@ gerektirir).
 
 Her ajan, kabuk komutu olarak çalıştırılan yaşam döngüsü hook'ları sunar:
 
-- **Devin** — `PermissionRequest`, `Stop` (`~/.config/devin/config.json`)
+- **Devin** — `PermissionRequest`, `PreToolUse` (`ask_user_question` girdi soruları), `Stop` (`~/.config/devin/config.json`)
 - **Claude Code** — `PermissionRequest`, `Notification` (girdi/elicitation/kota
   olayları), `Stop` (`~/.claude/settings.json`)
 - **Codex** — `PermissionRequest`, `Stop` (`~/.codex/hooks.json`)

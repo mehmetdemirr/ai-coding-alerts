@@ -133,9 +133,13 @@ def normalize_event(tool: str, hint: str, payload: dict[str, Any], config: dict[
     label = TOOL_LABELS.get(tool, tool or "AI Coding Alerts")
     fmt = {"label": label, "tool_name": tool_name or "a tool", "project": project}
 
-    if event == "PermissionRequest" or notification_type in ATTENTION_NOTIFICATION_TYPES:
+    question_tool = event == "PreToolUse" and tool_name == "ask_user_question"
+    if event == "PermissionRequest" or question_tool or notification_type in ATTENTION_NOTIFICATION_TYPES:
         category = "attention"
-        if event == "PermissionRequest":
+        if question_tool:
+            title = message_text(config, "attention_input_title", **fmt)
+            message = message_text(config, "attention_input_message", **fmt)
+        elif event == "PermissionRequest":
             title = message_text(config, "attention_permission_title", **fmt)
             message = message_text(config, "attention_permission_message", **fmt)
         elif notification_type == "permission_prompt":
