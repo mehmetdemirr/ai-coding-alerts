@@ -15,6 +15,9 @@ All notable changes to this project are documented here. The format follows
   individually with `ai-alerts sounds install <sound-id>` or the settings UI.
   A short GIF/MP4 demo is included in `docs/viral-sounds-demo.gif` and
   `docs/viral-sounds-demo.mp4`.
+- README workflow demo media: a scripted Devin → YouTube → completion-popup
+  walkthrough in `docs/alert-workflow-demo.gif` and
+  `docs/alert-workflow-demo.mp4`, including a locally generated chime.
 
 ### Security
 - `install.sh` now installs the newest stable release tag by default instead

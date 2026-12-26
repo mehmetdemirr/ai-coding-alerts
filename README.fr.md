@@ -22,7 +22,9 @@ CLI](https://github.com/openai/codex)** — les trois à la fois, depuis un mote
 partagé unique. Indépendant de l'IDE : tout se passe au niveau du système
 d'exploitation via les hooks de cycle de vie natifs des agents.
 
-![Grand popup de permission sur macOS](docs/popup.png)
+![Démonstration du workflow AI Coding Alerts](docs/alert-workflow-demo.gif)
+
+[Regarder la vidéo MP4 avec le son](docs/alert-workflow-demo.mp4)
 
 ## Pourquoi
 

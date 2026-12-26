@@ -21,7 +21,9 @@ and **[Codex CLI](https://github.com/openai/codex)** — all three at once, from
 a single shared engine. IDE-independent: everything happens at the OS level
 through the agents' native lifecycle hooks.
 
-![Large permission popup on macOS](docs/popup.png)
+![AI Coding Alerts workflow demo](docs/alert-workflow-demo.gif)
+
+[Watch the MP4 with sound](docs/alert-workflow-demo.mp4)
 
 ## Why
 

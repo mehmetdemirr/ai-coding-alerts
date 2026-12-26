@@ -21,7 +21,9 @@ ve **[Codex CLI](https://github.com/openai/codex)** ile çalışır — üçüyl
 anda, tek bir ortak motordan. IDE'den bağımsız: her şey ajanların native yaşam
 döngüsü hook'ları üzerinden işletim sistemi seviyesinde gerçekleşir.
 
-![macOS'ta büyük izin popup'ı](docs/popup.png)
+![AI Coding Alerts kullanım akışı demosu](docs/alert-workflow-demo.gif)
+
+[Sesli MP4'ü izle](docs/alert-workflow-demo.mp4)
 
 ## Neden
 
