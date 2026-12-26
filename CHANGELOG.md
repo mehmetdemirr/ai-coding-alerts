@@ -4,6 +4,14 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.5.3] - 2026-12-25
+
+### Fixed
+- Language preference was stored in localStorage, but the panel serves from
+  a random port each launch — a new origin wiped the preference and the UI
+  reverted to English. Preference now lives in the server-side config
+  (`ui_language`) and survives restarts.
+
 ## [0.5.2] - 2026-12-25
 
 ### Fixed

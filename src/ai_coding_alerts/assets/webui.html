@@ -326,8 +326,7 @@ const I18N = {
   },
 };
 
-let lang = localStorage.getItem("aia-lang")
-  || ((navigator.language || "en").toLowerCase().startsWith("tr") ? "tr" : "en");
+let lang = (navigator.language || "en").toLowerCase().startsWith("tr") ? "tr" : "en";
 
 function t(key, vars) {
   let s = (I18N[lang] && I18N[lang][key]) ?? I18N.en[key] ?? key;
@@ -355,8 +354,8 @@ function applyLang() {
 
 function setLang(l) {
   lang = l;
-  localStorage.setItem("aia-lang", l);
   applyLang();
+  save();
 }
 
 const MESSAGE_KEYS = [
@@ -382,6 +381,8 @@ function slid(input, valId, unit) {
 async function load() {
   state = await api("/state");
   const c = state.config;
+  const cfgLang = c.ui_language || "auto";
+  if (cfgLang !== "auto" && cfgLang !== lang) lang = cfgLang;
   document.getElementById("version").textContent = "v" + state.version + " · " + state.platform;
   document.getElementById("config-path").textContent = state.config_path;
 
@@ -478,6 +479,7 @@ function renderMessages(c) {
 
 function collect() {
   const c = {};
+  c.ui_language = lang;
   for (const key of ["enabled","sound","notifications","popup","focus_attention","focus_complete","suppress_when_frontmost","include_details","popup_all_screens"]) {
     c[key] = document.getElementById(key).checked;
   }

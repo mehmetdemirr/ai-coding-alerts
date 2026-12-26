@@ -83,6 +83,7 @@ DEFAULT_CONFIG: dict[str, Any] = {
     "popup_position": "center",
     "sound_volume": 1.0,
     "dedupe_seconds": 2,
+    "ui_language": "auto",
     "target_apps": {
         "devin": "Devin",
         "claude": "",
