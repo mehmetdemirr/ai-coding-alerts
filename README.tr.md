@@ -96,6 +96,7 @@ Codex'te hook'ları `/hooks` onay akışıyla bir kez onayla.
 
 ```sh
 ai-alerts ui                  # tarayıcı tabanlı ayar panelini aç
+ai-alerts ui --port 8765      # rastgele yerine sabit bir yerel port kullan
 ai-alerts test permission     # test izin uyarısı tetikle
 ai-alerts test complete       # test tamamlanma uyarısı tetikle
 ai-alerts status              # yapılandırma + hook kurulum durumu
@@ -113,7 +114,8 @@ ai-alerts config sounds.attention "~/Music/siren.mp3" # özel ses dosyası
 
 `ai-alerts ui` tarayıcında yerel bir ayar paneli açar — bulut yok, telemetri
 yok; sadece `127.0.0.1` üzerinde token korumalı, komut çalıştığı sürece yaşayan
-bir sunucu:
+bir sunucu. Port varsayılan olarak rastgele seçilir; sabit bir port
+istersen `--port` kullan (her açılışta yine yeni bir güvenlik token'ı üretilir):
 
 - **Ses stüdyosu** — kategori başına sistem sesleri seç, kendi ses dosyalarını
   yükle (sürükle & bırak), anında önizle
@@ -237,11 +239,14 @@ yüklenebilir.
 ```sh
 git clone https://github.com/mehmetdemirr/ai-coding-alerts.git
 cd ai-coding-alerts
-python3 -m venv .venv && source .venv/bin/activate
-pip install -e ".[dev]"
-python -m pytest        # 59 test
-ruff check src tests    # lint
+make setup          # .venv oluştur ve geliştirme bağımlılıklarını kur
+make check          # lint + testler
+make release-check  # lint + testler + Swift derlemesi + doğrulanmış wheel build
 ```
+
+`make` yoksa (örneğin Windows'ta) venv'i manuel oluştur,
+`pip install -e ".[dev]"` ile kurulum yap, sonra `python -m pytest` ve
+`ruff check src tests` çalıştır.
 
 CI aynı kontrolleri macOS, Linux ve Windows'ta Python 3.10/3.13 ile
 çalıştırır, macOS'ta Swift popup'ı derler ve wheel içeriğini doğrular.

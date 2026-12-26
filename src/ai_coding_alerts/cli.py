@@ -175,8 +175,18 @@ def cmd_config(args: argparse.Namespace) -> int:
     return 0
 
 
+def ui_port(value: str) -> int:
+    try:
+        port = int(value)
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError("port must be a number") from exc
+    if not 1 <= port <= 65535:
+        raise argparse.ArgumentTypeError("port must be between 1 and 65535")
+    return port
+
+
 def cmd_ui(args: argparse.Namespace) -> int:
-    return webui.serve(open_browser=not args.no_browser)
+    return webui.serve(open_browser=not args.no_browser, port=args.port)
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -230,6 +240,12 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_ui = sub.add_parser("ui", help="open the browser-based settings panel")
     p_ui.add_argument("--no-browser", action="store_true", help="do not open the browser automatically")
+    p_ui.add_argument(
+        "--port",
+        type=ui_port,
+        default=None,
+        help="use a fixed localhost port (default: choose a random free port)",
+    )
     p_ui.set_defaults(func=cmd_ui)
 
     return parser

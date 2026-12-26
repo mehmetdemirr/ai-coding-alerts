@@ -104,6 +104,7 @@ revue `/hooks`.
 
 ```sh
 ai-alerts ui                  # ouvrir le panneau de réglages dans le navigateur
+ai-alerts ui --port 8765      # utiliser un port local fixe au lieu d'un port aléatoire
 ai-alerts test permission     # déclencher une alerte de permission de test
 ai-alerts test complete       # déclencher une alerte de fin de test
 ai-alerts status              # état de la config + installation des hooks
@@ -121,7 +122,9 @@ ai-alerts config sounds.attention "~/Music/siren.mp3" # fichier son personnalis�
 
 `ai-alerts ui` ouvre un panneau de réglages local dans votre navigateur — pas
 de cloud, pas de télémétrie, juste un serveur protégé par jeton sur
-`127.0.0.1` qui vit le temps de la commande :
+`127.0.0.1` qui vit le temps de la commande. Le port est aléatoire par défaut ;
+passez `--port` si vous préférez un port fixe (un nouveau jeton de sécurité
+est tout de même généré à chaque lancement) :
 
 - **Studio sonore** — choisissez des sons système par catégorie, téléversez
   vos propres fichiers audio (glisser-déposer), écoutez-les instantanément
@@ -252,11 +255,14 @@ Vos configurations d'origine sont restaurables depuis
 ```sh
 git clone https://github.com/mehmetdemirr/ai-coding-alerts.git
 cd ai-coding-alerts
-python3 -m venv .venv && source .venv/bin/activate
-pip install -e ".[dev]"
-python -m pytest        # 59 tests
-ruff check src tests    # lint
+make setup          # créer .venv et installer les dépendances de dev
+make check          # lint + tests
+make release-check  # lint + tests + compilation Swift + build vérifié du wheel
 ```
+
+Si `make` n'est pas disponible (par exemple sous Windows), créez un venv
+manuellement, installez avec `pip install -e ".[dev]"`, puis exécutez
+`python -m pytest` et `ruff check src tests`.
 
 La CI exécute les mêmes vérifications sur macOS, Linux et Windows avec Python
 3.10/3.13, compile le popup Swift sur macOS et vérifie le contenu du wheel.

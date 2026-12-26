@@ -1,9 +1,9 @@
 """Local settings UI: `ai-alerts ui` serves a browser-based settings panel.
 
-Security model: binds to 127.0.0.1 only, on a random port, and every request
-must carry a random one-time token in the path. The token is only printed to
-the terminal / opened in the user's browser, so other local processes and
-CSRF-driven websites cannot reach the API.
+Security model: binds to 127.0.0.1 only, uses a random port by default, and
+every request must carry a random per-session token in the path. The token is
+only printed to the terminal / opened in the user's browser, so other local
+processes and CSRF-driven websites cannot reach the API.
 """
 
 from __future__ import annotations
@@ -259,9 +259,17 @@ def make_handler(state: UIState):
     return Handler
 
 
-def serve(open_browser: bool = True) -> int:
+def serve(open_browser: bool = True, port: int | None = None) -> int:
     state = UIState()
-    server = ThreadingHTTPServer(("127.0.0.1", 0), make_handler(state))
+    bind_port = 0 if port is None else port
+    try:
+        server = ThreadingHTTPServer(("127.0.0.1", bind_port), make_handler(state))
+    except OSError as exc:
+        if port is None:
+            print(f"Could not start settings UI on a random local port: {exc}", file=sys.stderr)
+        else:
+            print(f"Could not start settings UI on 127.0.0.1:{port}: {exc}", file=sys.stderr)
+        return 1
     port = server.server_address[1]
     url = f"http://127.0.0.1:{port}/{state.token}/"
     print(f"AI Coding Alerts settings UI: {url}", flush=True)

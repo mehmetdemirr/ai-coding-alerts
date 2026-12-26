@@ -4,6 +4,15 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.6.0] - 2026-12-26
+
+### Added
+- `ai-alerts ui --port <port>` for optionally pinning the settings UI to a
+  fixed localhost port. The default remains an OS-assigned random port, and
+  every launch still uses a fresh security token.
+- `Makefile` with `setup`, `check`, `release-check`, `build`, `verify-wheel`
+  and `ui` targets for local development.
+
 ## [0.5.3] - 2026-12-25
 
 ### Fixed

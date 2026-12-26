@@ -96,6 +96,7 @@ On Codex, approve the hooks once via its `/hooks` review flow.
 
 ```sh
 ai-alerts ui                  # open the browser-based settings panel
+ai-alerts ui --port 8765      # use a fixed local port instead of a random one
 ai-alerts test permission     # fire a test permission alert
 ai-alerts test complete       # fire a test completion alert
 ai-alerts status              # config + hook installation status
@@ -113,7 +114,8 @@ ai-alerts config sounds.attention "~/Music/siren.mp3" # custom sound file
 
 `ai-alerts ui` opens a local settings panel in your browser — no cloud, no
 telemetry, just a token-protected server on `127.0.0.1` that lives as long as
-the command runs:
+the command runs. The port is random by default; pass `--port` if you prefer
+a fixed one (a fresh security token is still generated every launch):
 
 - **Sound studio** — pick system sounds per category, upload your own audio
   files (drag & drop), preview them instantly
@@ -236,11 +238,14 @@ Your original configs are restorable from
 ```sh
 git clone https://github.com/mehmetdemirr/ai-coding-alerts.git
 cd ai-coding-alerts
-python3 -m venv .venv && source .venv/bin/activate
-pip install -e ".[dev]"
-python -m pytest        # 59 tests
-ruff check src tests    # lint
+make setup          # create .venv and install dev dependencies
+make check          # lint + tests
+make release-check  # lint + tests + Swift compile + verified wheel build
 ```
+
+If `make` is unavailable (for example on Windows), create a venv manually,
+install with `pip install -e ".[dev]"`, then run `python -m pytest` and
+`ruff check src tests`.
 
 CI runs the same checks on macOS, Linux and Windows with Python 3.10/3.13,
 compiles the Swift popup on macOS and verifies the wheel contents.

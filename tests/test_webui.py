@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import socket
 import threading
 import urllib.error
 import urllib.request
@@ -137,3 +138,49 @@ def test_unknown_route_404(server):
     with pytest.raises(urllib.error.HTTPError) as excinfo:
         urllib.request.urlopen(base + "/api/nonexistent")
     assert excinfo.value.code == 404
+
+
+def test_serve_uses_requested_port(monkeypatch, capsys):
+    probe = socket.socket()
+    probe.bind(("127.0.0.1", 0))
+    requested_port = probe.getsockname()[1]
+    probe.close()
+
+    monkeypatch.setattr(webui.ThreadingHTTPServer, "serve_forever", lambda self: None)
+    assert webui.serve(open_browser=False, port=requested_port) == 0
+    assert f"http://127.0.0.1:{requested_port}/" in capsys.readouterr().out
+
+
+def test_serve_reports_busy_fixed_port(capsys):
+    busy = socket.socket()
+    busy.bind(("127.0.0.1", 0))
+    busy.listen()
+    try:
+        result = webui.serve(open_browser=False, port=busy.getsockname()[1])
+    finally:
+        busy.close()
+    assert result == 1
+    assert "Could not start settings UI" in capsys.readouterr().err
+
+
+def test_ui_cli_forwards_port(monkeypatch):
+    from ai_coding_alerts import cli
+
+    calls = {}
+
+    def fake_serve(*, open_browser, port):
+        calls["open_browser"] = open_browser
+        calls["port"] = port
+        return 0
+
+    monkeypatch.setattr(cli.webui, "serve", fake_serve)
+    assert cli.main(["ui", "--no-browser", "--port", "8765"]) == 0
+    assert calls == {"open_browser": False, "port": 8765}
+
+
+@pytest.mark.parametrize("bad_port", ["0", "65536", "abc"])
+def test_ui_cli_rejects_invalid_port(bad_port):
+    from ai_coding_alerts import cli
+
+    with pytest.raises(SystemExit):
+        cli.build_parser().parse_args(["ui", "--port", bad_port])
