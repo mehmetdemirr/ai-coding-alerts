@@ -133,7 +133,7 @@ Config lives in `~/.config/ai-coding-alerts/config.json`
   "popup_durations": { "attention": 0, "complete": 6, "info": 8 },
   "popup_colors": { "attention": "", "complete": "", "info": "" },
   "popup_size": { "width": 640, "height": 230 },
-  "suppress_when_frontmost": true,
+  "suppress_when_frontmost": false,
   "focus_attention": true,
   "focus_complete": false,
   "dedupe_seconds": 2,
@@ -148,8 +148,10 @@ Highlights:
 - `popup_all_screens` — mirror the popup onto every connected display.
 - `focus_attention` — activate the agent's app when it needs input. If the
   space-switch annoys you, turn it off: the popup already comes to you.
-- `suppress_when_frontmost` — skip alerts while you are already looking at
-  the agent window.
+- `suppress_when_frontmost` — off by default: a missed alert costs more than
+  an extra one, and with multi-tab terminals or multi-project apps the
+  frontmost guess is often wrong. Enable it if you prefer fewer popups while
+  watching the agent.
 - `include_details` — when `true`, alert messages include redacted command /
   response snippets. Off by default for privacy.
 - `messages` — override any title/message template for localization, e.g.
@@ -218,10 +220,8 @@ Your original configs are restorable from
 - Codex requires trusting new hooks once (`/hooks` inside codex).
 - If you run agents with a bypass/never-ask permission mode, permission
   alerts are rare by definition; completion alerts still fire.
-- Terminal focus for CLI agents is inferred from `TERM_PROGRAM`; with many
-  terminal windows open the frontmost-app suppression can occasionally guess
-  wrong — set `suppress_when_frontmost` to `false` if you prefer always
-  alerting.
+- Terminal focus for CLI agents is inferred from `TERM_PROGRAM` and is only a
+  guess; frontmost suppression is therefore off by default.
 
 ## Development
 

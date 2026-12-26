@@ -227,6 +227,7 @@ def test_emit_force_overrides_snooze(aia_home, platform):
 
 
 def test_frontmost_suppression(aia_home, monkeypatch):
+    cfg.set_config_value("suppress_when_frontmost", "true")
     fake = FakePlatform(frontmost="Devin")
     monkeypatch.setattr(engine, "get_platform", lambda: fake)
     engine.emit_alert("devin", "Stop", {"hook_event_name": "Stop", "session_id": "e", "cwd": "/x"})
@@ -306,3 +307,12 @@ def test_sound_volume_from_config(aia_home, monkeypatch):
     cfg.set_config_value("sound_volume", "0.5")
     engine.emit_alert("test", "Stop", {"hook_event_name": "Stop", "session_id": "vol1"}, force=True)
     assert captured["volume"] == 0.5
+
+
+def test_frontmost_not_suppressed_by_default(aia_home, monkeypatch):
+    """Missed alerts are worse than extra alerts: default is to always fire."""
+    fake = FakePlatform(frontmost="Devin")
+    monkeypatch.setattr(engine, "get_platform", lambda: fake)
+    engine.emit_alert("devin", "Stop", {"hook_event_name": "Stop", "session_id": "fs1", "cwd": "/x"})
+    assert len(fake.calls) > 0
+    assert last_log_entry(aia_home)["status"] == "sent"

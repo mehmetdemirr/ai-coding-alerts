@@ -58,7 +58,7 @@ DEFAULT_CONFIG: dict[str, Any] = {
     "notifications": True,
     "log": True,
     "include_details": False,
-    "suppress_when_frontmost": True,
+    "suppress_when_frontmost": False,
     "focus_attention": True,
     "focus_complete": False,
     "popup": True,

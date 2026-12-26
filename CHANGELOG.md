@@ -4,6 +4,13 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.4.1] - 2026-12-25
+
+### Changed
+- `suppress_when_frontmost` now defaults to **false**. With multi-project
+  apps like Devin Desktop or multi-tab terminals the frontmost guess is wrong
+  too often, and silently swallowing alerts defeats the purpose of the tool.
+
 ## [0.4.0] - 2026-12-25
 
 ### Added
