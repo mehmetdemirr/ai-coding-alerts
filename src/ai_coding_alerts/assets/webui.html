@@ -111,9 +111,13 @@
   <span class="spacer"></span>
   <div class="snooze-row">
     <span id="snooze-state"></span>
-    <button class="ghost" onclick="snooze(15)" data-i18n="snooze15">Snooze 15m</button>
-    <button class="ghost" onclick="snooze(60)">1h</button>
-    <button class="ghost" onclick="unsnooze()" data-i18n="unsnooze">Unsnooze</button>
+    <span id="snooze-btns" style="display:flex;gap:8px;align-items:center">
+      <span style="color:var(--muted);font-size:12.5px" data-i18n="snooze.label">Snooze:</span>
+      <button class="ghost" onclick="snooze(15)" data-i18n="dur15">15m</button>
+      <button class="ghost" onclick="snooze(60)" data-i18n="dur60">1h</button>
+      <button class="ghost" onclick="snooze(480)" data-i18n="dur480">8h</button>
+    </span>
+    <button class="warn" id="unsnooze-btn" onclick="unsnooze()" data-i18n="unsnooze" style="display:none">End snooze</button>
   </div>
   <div>
     <button class="ghost langbtn" id="lang-en" onclick="setLang('en')">EN</button><button class="ghost langbtn" id="lang-tr" onclick="setLang('tr')">TR</button>
@@ -129,13 +133,13 @@
   <section>
     <h2 data-i18n="general">General</h2>
     <div class="row"><label><span data-i18n="enabled">Enabled</span><small data-i18n="enabled.d">Master switch for all alerts</small></label>
-      <span class="switch"><input type="checkbox" id="enabled" onchange="save()"><span class="slider-t"></span></span></div>
+      <label class="switch"><input type="checkbox" id="enabled" onchange="save()"><span class="slider-t"></span></label></div>
     <div class="row"><label><span data-i18n="sound">Sound</span><small data-i18n="sound.d">Play category sounds</small></label>
-      <span class="switch"><input type="checkbox" id="sound" onchange="save()"><span class="slider-t"></span></span></div>
+      <label class="switch"><input type="checkbox" id="sound" onchange="save()"><span class="slider-t"></span></label></div>
     <div class="row"><label><span data-i18n="notifications">Notifications</span><small data-i18n="notifications.d">System notification alongside the popup</small></label>
-      <span class="switch"><input type="checkbox" id="notifications" onchange="save()"><span class="slider-t"></span></span></div>
+      <label class="switch"><input type="checkbox" id="notifications" onchange="save()"><span class="slider-t"></span></label></div>
     <div class="row"><label><span data-i18n="bigpopup">Big popup</span><small data-i18n="bigpopup.d">The large always-on-top overlay</small></label>
-      <span class="switch"><input type="checkbox" id="popup" onchange="save()"><span class="slider-t"></span></span></div>
+      <label class="switch"><input type="checkbox" id="popup" onchange="save()"><span class="slider-t"></span></label></div>
   </section>
 
   <section>
@@ -174,7 +178,7 @@
         <option value="bottom" data-i18n="pos.bottom">bottom</option>
       </select></div>
     <div class="row"><label><span data-i18n="allscreens">All screens</span><small data-i18n="allscreens.d">Mirror the popup on every display</small></label>
-      <span class="switch"><input type="checkbox" id="popup_all_screens" onchange="save()"><span class="slider-t"></span></span></div>
+      <label class="switch"><input type="checkbox" id="popup_all_screens" onchange="save()"><span class="slider-t"></span></label></div>
     <div class="row"><label><span data-i18n="buttontext">Button text</span><small data-i18n="buttontext.d">Empty = default “OK”</small></label>
       <input type="text" id="popup_button" placeholder="OK" onchange="save()"></div>
     <div class="row"><label><span data-i18n="hinttext">Hint text</span><small data-i18n="hinttext.d">Empty = default dismiss hint</small></label>
@@ -187,13 +191,13 @@
   <section>
     <h2 data-i18n="behavior">Behavior</h2>
     <div class="row"><label><span data-i18n="focus.att">Focus app on attention</span><small data-i18n="focus.att.d">Activate the agent’s app when it needs you</small></label>
-      <span class="switch"><input type="checkbox" id="focus_attention" onchange="save()"><span class="slider-t"></span></span></div>
+      <label class="switch"><input type="checkbox" id="focus_attention" onchange="save()"><span class="slider-t"></span></label></div>
     <div class="row"><label><span data-i18n="focus.comp">Focus app on complete</span><small data-i18n="focus.comp.d">Activate the agent’s app when it finishes</small></label>
-      <span class="switch"><input type="checkbox" id="focus_complete" onchange="save()"><span class="slider-t"></span></span></div>
+      <label class="switch"><input type="checkbox" id="focus_complete" onchange="save()"><span class="slider-t"></span></label></div>
     <div class="row"><label><span data-i18n="suppress">Suppress when frontmost</span><small data-i18n="suppress.d">Skip alerts while you are already looking at the agent</small></label>
-      <span class="switch"><input type="checkbox" id="suppress_when_frontmost" onchange="save()"><span class="slider-t"></span></span></div>
+      <label class="switch"><input type="checkbox" id="suppress_when_frontmost" onchange="save()"><span class="slider-t"></span></label></div>
     <div class="row"><label><span data-i18n="details">Include details</span><small data-i18n="details.d">Show redacted command/response snippets in alerts (privacy-sensitive)</small></label>
-      <span class="switch"><input type="checkbox" id="include_details" onchange="save()"><span class="slider-t"></span></span></div>
+      <label class="switch"><input type="checkbox" id="include_details" onchange="save()"><span class="slider-t"></span></label></div>
     <div class="row"><label><span data-i18n="dedupe">Dedupe window</span><small data-i18n="dedupe.d">Ignore repeat alerts within N seconds</small></label>
       <input type="range" min="0" max="15" step="1" id="dedupe_seconds" oninput="slid(this,'v-dedupe','s')" onchange="save()"><span class="val" id="v-dedupe"></span></div>
   </section>
@@ -223,7 +227,7 @@ let state = null;
 const I18N = {
   en: {
     "title": "AI Coding Alerts — Settings",
-    "snooze15": "Snooze 15m", "unsnooze": "Unsnooze",
+    "snooze.label": "Snooze:", "dur15": "15m", "dur60": "1h", "dur480": "8h", "unsnooze": "End snooze",
     "status": "Status", "status.d": "Hook installation per agent — alerts fire in new sessions only.",
     "general": "General",
     "enabled": "Enabled", "enabled.d": "Master switch for all alerts",
@@ -268,11 +272,11 @@ const I18N = {
     "toast.nosound": "Could not play sound",
     "toast.snoozed": "Snoozed {m}m", "toast.unsnooze": "Snooze cleared",
     "toast.uploaded": "Uploaded {n}", "toast.uploadfail": "Upload failed",
-    "snooze.state": "snoozed {m}m",
+    "snooze.state": "{m}m left",
   },
   tr: {
     "title": "AI Coding Alerts — Ayarlar",
-    "snooze15": "15 dk sustur", "unsnooze": "Susturmayı kaldır",
+    "snooze.label": "Sustur:", "dur15": "15 dk", "dur60": "1 sa", "dur480": "8 sa", "unsnooze": "Susturmayı bitir",
     "status": "Durum", "status.d": "Ajan başına hook kurulumu — alert'ler yalnızca yeni oturumlarda çalışır.",
     "general": "Genel",
     "enabled": "Açık", "enabled.d": "Tüm alert'ler için ana şalter",
@@ -317,7 +321,7 @@ const I18N = {
     "toast.nosound": "Ses çalınamadı",
     "toast.snoozed": "{m} dk susturuldu", "toast.unsnooze": "Susturma kaldırıldı",
     "toast.uploaded": "{n} yüklendi", "toast.uploadfail": "Yükleme başarısız",
-    "snooze.state": "{m} dk susturuldu",
+    "snooze.state": "{m} dk kaldı",
   },
 };
 
@@ -553,8 +557,11 @@ async function unsnooze() {
 }
 async function refreshSnooze() {
   const res = await api("/snooze-state");
-  document.getElementById("snooze-state").textContent = res.remaining > 0
-    ? t("snooze.state", {m: Math.ceil(res.remaining/60)}) : "";
+  const snoozed = res.remaining > 0;
+  document.getElementById("snooze-state").textContent = snoozed
+    ? t("snooze.state", {m: Math.max(1, Math.ceil(res.remaining/60))}) : "";
+  document.getElementById("snooze-btns").style.display = snoozed ? "none" : "flex";
+  document.getElementById("unsnooze-btn").style.display = snoozed ? "" : "none";
 }
 
 async function uploadSound(file) {

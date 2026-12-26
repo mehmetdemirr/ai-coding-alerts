@@ -4,6 +4,16 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.5.1] - 2026-12-25
+
+### Fixed
+- **Panel toggle switches never worked** (since v0.3.0): the switch wrapper
+  was a `span` instead of a `label`, so clicks never reached the checkbox.
+  All nine toggles are now clickable.
+- Snooze controls redesign: duration buttons only show when not snoozed;
+  while snoozed the remaining time and an end-snooze button appear instead.
+  The state can no longer display a confusing "0m".
+
 ## [0.5.0] - 2026-12-25
 
 ### Added

@@ -75,3 +75,13 @@ def test_set_config_value_plain_string(aia_home):
 def test_data_dir_env_override(tmp_path, monkeypatch):
     monkeypatch.setenv("AI_ALERTS_HOME", str(tmp_path / "custom"))
     assert cfg.data_dir() == tmp_path / "custom"
+
+
+def test_all_ui_toggle_keys_are_settable():
+    """The panel's POST /api/config whitelist is DEFAULT_CONFIG; every toggle
+    the UI renders must survive it (regression: silent drops)."""
+    from ai_coding_alerts.config import DEFAULT_CONFIG
+    for key in ["enabled", "sound", "notifications", "popup", "focus_attention",
+                "focus_complete", "suppress_when_frontmost", "include_details",
+                "popup_all_screens"]:
+        assert key in DEFAULT_CONFIG
