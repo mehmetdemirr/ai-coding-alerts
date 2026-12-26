@@ -212,6 +212,10 @@ Die Audioclips selbst werden bewusst nicht mitgeliefert. Liste sie mit
 `ai-alerts sounds install <sound-id>` oder nutze die Download-Buttons pro Clip
 in `ai-alerts ui`.
 
+![Demo zum selektiven Herunterladen türkischer Viral-Sounds](docs/viral-sounds-demo.gif)
+
+[MP4](docs/viral-sounds-demo.mp4)
+
 ## Plattform-Unterstützung
 
 | Kanal | macOS | Linux | Windows |

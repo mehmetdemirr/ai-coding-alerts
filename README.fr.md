@@ -212,6 +212,10 @@ Les clips audio ne sont volontairement pas inclus. Parcourez-les avec
 `ai-alerts sounds install <sound-id>` ou utilisez les boutons de téléchargement
 par clip dans `ai-alerts ui`.
 
+![Démonstration de téléchargement sélectif de sons viraux turcs](docs/viral-sounds-demo.gif)
+
+[MP4](docs/viral-sounds-demo.mp4)
+
 ## Prise en charge des plateformes
 
 | Canal | macOS | Linux | Windows |

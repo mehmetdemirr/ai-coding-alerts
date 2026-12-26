@@ -10,6 +10,12 @@ Machine-readable metadata lives in
 [`src/ai_coding_alerts/assets/viral-sounds.json`](../src/ai_coding_alerts/assets/viral-sounds.json).
 The entries were verified against their source pages on 2026-12-26.
 
+A short scripted walkthrough of the CLI and settings-UI flow:
+
+![Selective viral sound installation demo](viral-sounds-demo.gif)
+
+[Open the MP4 version](viral-sounds-demo.mp4) · [poster frame](viral-sounds-demo-poster.png)
+
 ## Recommended mapping
 
 | Alert category | Recommended sound | Why |

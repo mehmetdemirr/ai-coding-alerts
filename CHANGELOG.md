@@ -13,6 +13,8 @@ All notable changes to this project are documented here. The format follows
   `src/ai_coding_alerts/assets/viral-sounds.json`. Audio clips are not vendored;
   users can list them with `ai-alerts sounds list` and download clips
   individually with `ai-alerts sounds install <sound-id>` or the settings UI.
+  A short GIF/MP4 demo is included in `docs/viral-sounds-demo.gif` and
+  `docs/viral-sounds-demo.mp4`.
 
 ### Security
 - `install.sh` now installs the newest stable release tag by default instead

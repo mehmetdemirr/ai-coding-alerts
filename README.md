@@ -198,6 +198,10 @@ The clips themselves are intentionally not vendored. Browse them with
 `ai-alerts sounds install <sound-id>`, or use the per-clip download buttons in
 `ai-alerts ui`.
 
+![Selective Turkish viral sound download demo](docs/viral-sounds-demo.gif)
+
+[MP4](docs/viral-sounds-demo.mp4)
+
 ## Platform support
 
 | Channel | macOS | Linux | Windows |

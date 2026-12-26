@@ -198,6 +198,10 @@ altında. Ses klipleri bilinçli olarak repoya gömülmez. Listeyi
 ile indirebilir veya `ai-alerts ui` içindeki klibe özel indirme butonlarını
 kullanabilirsin.
 
+![Türkçe viral seslerin tek tek indirilmesi demosu](docs/viral-sounds-demo.gif)
+
+[MP4](docs/viral-sounds-demo.mp4)
+
 ## Platform desteği
 
 | Kanal | macOS | Linux | Windows |
