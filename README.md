@@ -1,5 +1,13 @@
 # AI Coding Alerts
 
+<p align="right">
+  <strong>English</strong> ·
+  <a href="README.de.md">Deutsch</a> ·
+  <a href="README.es.md">Español</a> ·
+  <a href="README.fr.md">Français</a> ·
+  <a href="README.tr.md">Türkçe</a>
+</p>
+
 [![CI](https://github.com/mehmetdemirr/ai-coding-alerts/actions/workflows/ci.yml/badge.svg)](https://github.com/mehmetdemirr/ai-coding-alerts/actions/workflows/ci.yml)
 
 Never miss your AI coding agent again. **ai-coding-alerts** fires a sound, a
@@ -236,6 +244,23 @@ ruff check src tests    # lint
 
 CI runs the same checks on macOS, Linux and Windows with Python 3.10/3.13,
 compiles the Swift popup on macOS and verifies the wheel contents.
+
+## Translations
+
+Pick your language in the top-right corner. English is the source of truth;
+translations live next to it as `README.<locale>.md` using ISO 639-1 codes
+(the same flat layout large projects like transformers use):
+
+- [English](README.md) (source of truth)
+- [Deutsch](README.de.md)
+- [Español](README.es.md)
+- [Français](README.fr.md)
+- [Türkçe](README.tr.md)
+
+To add a language: copy `README.md` to `README.<locale>.md` (e.g.
+`README.de.md`), translate the prose but keep commands, config keys and code
+blocks as-is, then add your language to the picker at the top of every
+`README*.md` file.
 
 ## License
 
