@@ -196,6 +196,11 @@ Aspectos destacados:
   `paplay`/`aplay`; en Windows solo se admiten archivos `.wav` (una
   limitación de winsound).
 
+Para una lista inicial, solo con metadatos, de sonidos cortos de memes
+virales turcos, consulta [docs/viral-sounds.md](docs/viral-sounds.md) y los
+metadatos JSON empaquetados en [`src/ai_coding_alerts/assets/viral-sounds.json`](src/ai_coding_alerts/assets/viral-sounds.json).
+Los clips de audio no se incluyen intencionadamente.
+
 ## Soporte de plataformas
 
 | Canal | macOS | Linux | Windows |

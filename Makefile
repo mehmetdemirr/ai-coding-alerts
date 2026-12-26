@@ -35,7 +35,7 @@ build: setup
 	$(PYTHON) -m build
 
 verify-wheel:
-	$(PYTHON) -c "import glob, os, zipfile; wheel = max(glob.glob('dist/*.whl'), key=os.path.getmtime); names = zipfile.ZipFile(wheel).namelist(); missing = [asset for asset in ('popup.swift', 'tk_popup.py', 'webui.html') if not any(name.endswith('assets/' + asset) for name in names)]; assert not missing, missing; print('wheel contains all assets')"
+	$(PYTHON) -c "import glob, os, zipfile; wheel = max(glob.glob('dist/*.whl'), key=os.path.getmtime); names = zipfile.ZipFile(wheel).namelist(); missing = [asset for asset in ('popup.swift', 'tk_popup.py', 'webui.html', 'viral-sounds.json') if not any(name.endswith('assets/' + asset) for name in names)]; assert not missing, missing; print('wheel contains all assets')"
 
 release-check: check swift-check build verify-wheel
 

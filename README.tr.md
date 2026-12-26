@@ -188,6 +188,11 @@ Yapılandırma `~/.config/ai-coding-alerts/config.json` içinde yaşar
   Linux'ta dosya yolları `paplay`/`aplay` ile çalar; Windows'ta yalnızca
   `.wav` dosyaları desteklenir (winsound sınırlaması).
 
+Kısa Türkçe viral meme sesleri için yalnızca metadata içeren başlangıç
+listesi [docs/viral-sounds.md](docs/viral-sounds.md) içinde; machine-readable
+metadata da [`src/ai_coding_alerts/assets/viral-sounds.json`](src/ai_coding_alerts/assets/viral-sounds.json)
+altında. Ses klipleri bilinçli olarak repoya gömülmez.
+
 ## Platform desteği
 
 | Kanal | macOS | Linux | Windows |

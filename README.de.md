@@ -202,6 +202,11 @@ Highlights:
   `paplay`/`aplay` abgespielt; unter Windows werden nur `.wav`-Dateien
   unterstützt (eine winsound-Beschränkung).
 
+Eine reine Metadaten-Startliste mit kurzen türkischen viralen Meme-Sounds
+findest du in [docs/viral-sounds.md](docs/viral-sounds.md) und in den paketierten
+JSON-Metadaten unter [`src/ai_coding_alerts/assets/viral-sounds.json`](src/ai_coding_alerts/assets/viral-sounds.json).
+Die Audioclips selbst werden bewusst nicht mitgeliefert.
+
 ## Plattform-Unterstützung
 
 | Kanal | macOS | Linux | Windows |

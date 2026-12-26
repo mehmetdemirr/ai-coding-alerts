@@ -202,6 +202,11 @@ Points clés :
   chemins de fichiers sont joués via `paplay`/`aplay` ; sous Windows, seuls
   les fichiers `.wav` sont pris en charge (une limitation de winsound).
 
+Pour une liste de départ, uniquement en métadonnées, de courts sons de
+mèmes viraux turcs, consultez [docs/viral-sounds.md](docs/viral-sounds.md) et les
+métadonnées JSON empaquetées dans [`src/ai_coding_alerts/assets/viral-sounds.json`](src/ai_coding_alerts/assets/viral-sounds.json).
+Les clips audio ne sont volontairement pas inclus.
+
 ## Prise en charge des plateformes
 
 | Canal | macOS | Linux | Windows |

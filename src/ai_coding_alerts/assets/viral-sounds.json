@@ -1,0 +1,173 @@
+{
+  "schema_version": 1,
+  "id": "turkish-viral-meme-pack",
+  "name": "Turkish viral meme sound pack",
+  "verified_at": "2026-12-26",
+  "source_catalog": {
+    "name": "SoundMemes Turkey",
+    "url": "https://soundboard.pro/tr/"
+  },
+  "distribution": {
+    "audio_files_in_repository": false,
+    "metadata_only": true,
+    "reason": "Most viral clips are excerpts from films, series, games, streams or social media. The project does not vendor or redistribute those audio files.",
+    "personal_use_note": "Download clips only for local, personal notification use and do not commit the resulting audio files to a public repository."
+  },
+  "recommended_mapping": {
+    "attention": "cevap-versene",
+    "complete": "cs-1-6-hadi-bitiriyoruz",
+    "info": "vay-canina-ne-diyo-bu-kemal-sunal"
+  },
+  "install": {
+    "target_directory_macos_linux": "~/.config/ai-coding-alerts/sounds",
+    "target_directory_windows": "%APPDATA%\\ai-coding-alerts\\sounds",
+    "steps": [
+      "Open the source_page for a sound and download its MP3, or download the public audio_url directly.",
+      "Save it in the ai-coding-alerts sounds directory using suggested_filename.",
+      "Optionally normalize loudness to about -16 LUFS and a true peak below -1.5 dBFS.",
+      "On Windows convert clips to .wav first because the winsound backend only supports wav playback.",
+      "Run ai-alerts ui and choose the file under uploaded sounds, or set sounds.<category> to the file path in config.json."
+    ],
+    "config_example": {
+      "sounds": {
+        "attention": "~/.config/ai-coding-alerts/sounds/viral-attention-cevap-versene.mp3",
+        "complete": "~/.config/ai-coding-alerts/sounds/viral-complete-cs-hadi-bitiriyoruz.mp3",
+        "info": "~/.config/ai-coding-alerts/sounds/viral-info-vay-canina-ne-diyo.mp3"
+      }
+    }
+  },
+  "sounds": [
+    {
+      "id": "cevap-versene",
+      "title": "cevap versene",
+      "category": "attention",
+      "duration_seconds": 1.07,
+      "source_page": "https://soundboard.pro/sounds/cevap-versene-9956677b7f71/",
+      "audio_url": "https://media.soundboard.pro/audio/wave-a/9956677b7f71d22b58c5f88d3bb92e8324a7b22ff3513611169b6c11899b9151.mp3",
+      "suggested_filename": "viral-attention-cevap-versene.mp3",
+      "why_it_fits": "Very short demand for a reply; closest match for attention/input prompts.",
+      "rights": "Source clip may be copyrighted; rights remain with the original creator or rightsholder."
+    },
+    {
+      "id": "cs-1-6-hadi-hadi-hadi",
+      "title": "CS 1.6 Hadi hadi hadi",
+      "category": "attention",
+      "duration_seconds": 1.43,
+      "source_page": "https://soundboard.pro/sounds/cs-1-6-hadi-hadi-hadi-df5252022702/",
+      "audio_url": "https://media.soundboard.pro/audio/wave-a/df52520227022929e68634fa160d9eada62bf6c2159df352219501f873c41577.mp3",
+      "suggested_filename": "viral-attention-cs-hadi-hadi.mp3",
+      "why_it_fits": "Short urgent radio-style go-go-go cue.",
+      "rights": "Source clip may be copyrighted; rights remain with the original creator or rightsholder."
+    },
+    {
+      "id": "ac-su-telefonu-kuzey-tekinoglu",
+      "title": "Aç şu telefonu - Kuzey Tekinoğlu",
+      "category": "attention",
+      "duration_seconds": 3.77,
+      "source_page": "https://soundboard.pro/sounds/ac-su-telefonu-kuzey-tekinoglu-910c6276090c/",
+      "audio_url": "https://media.soundboard.pro/audio/wave-a/910c6276090c9ceed2149833d92ae924d16ad79aa8a9890b4302e4204f455b9d.mp3",
+      "suggested_filename": "viral-attention-ac-su-telefonu.mp3",
+      "why_it_fits": "Funny “pick up the phone” energy for an agent waiting on you.",
+      "rights": "Source clip may be copyrighted; rights remain with the original creator or rightsholder."
+    },
+    {
+      "id": "jahrein-hadi-olum",
+      "title": "Jahrein - Hadi Olum",
+      "category": "attention",
+      "duration_seconds": 3.9,
+      "source_page": "https://soundboard.pro/sounds/jahrein-hadi-olum-504ff8f2ee01/",
+      "audio_url": "https://media.soundboard.pro/audio/wave-a/504ff8f2ee01381894a4fdc1199b23a72b59fcd50631cfa4085568997c587028.mp3",
+      "suggested_filename": "viral-attention-hadi-olum.mp3",
+      "why_it_fits": "Impatient but compact attention cue.",
+      "rights": "Source clip may be copyrighted; rights remain with the original creator or rightsholder."
+    },
+    {
+      "id": "hadi-aga-bi-isi-de-hallet-aga-bedir",
+      "title": "Hadi ağa hadi ağa, bi işi de hallet ağa - Bedir",
+      "category": "attention",
+      "duration_seconds": 8.02,
+      "source_page": "https://soundboard.pro/sounds/hadi-aga-hadi-aga-bi-isi-de-hallet-aga-bedir-7872ec13afad/",
+      "audio_url": "https://media.soundboard.pro/audio/wave-a/7872ec13afad7b9b212dae331d40dc64182665e89d95ec552e4b4e11b5966c4c.mp3",
+      "suggested_filename": "viral-attention-hadi-aga-bi-isi-hallet.mp3",
+      "why_it_fits": "Longer meme option for a task that is taking forever.",
+      "rights": "Source clip may be copyrighted; rights remain with the original creator or rightsholder."
+    },
+    {
+      "id": "cs-1-6-hadi-bitiriyoruz",
+      "title": "CS 1.6 Hadi bitiriyoruz",
+      "category": "complete",
+      "duration_seconds": 1.47,
+      "source_page": "https://soundboard.pro/sounds/cs-1-6-hadi-bitiriyoruz-f40375527c7a/",
+      "audio_url": "https://media.soundboard.pro/audio/wave-a/f40375527c7a5e42af245192280de07b8b2bad6064663ffc5c14f326a1af4d10.mp3",
+      "suggested_filename": "viral-complete-cs-hadi-bitiriyoruz.mp3",
+      "why_it_fits": "Very short “let’s finish it” completion cue.",
+      "rights": "Source clip may be copyrighted; rights remain with the original creator or rightsholder."
+    },
+    {
+      "id": "helal-olsun-ulan-recep-ivedik",
+      "title": "Helal olsun ulan - Recep İvedik",
+      "category": "complete",
+      "duration_seconds": 1.51,
+      "source_page": "https://soundboard.pro/sounds/helal-olsun-ulan-recep-ivedik-75cbb1eda1ad/",
+      "audio_url": "https://media.soundboard.pro/audio/wave-a/75cbb1eda1ad6d4e41fccc699826b491498c78aaaed53cba4f38a98e5115b246.mp3",
+      "suggested_filename": "viral-complete-helal-olsun-ulan.mp3",
+      "why_it_fits": "Classic congratulatory reaction for a completed answer.",
+      "rights": "Source clip may be copyrighted; rights remain with the original creator or rightsholder."
+    },
+    {
+      "id": "tamam-reis-sen-tehlikesin-altin-cocuk",
+      "title": "Tamam reis sen tehlikesin - Altın Çocuk",
+      "category": "complete",
+      "duration_seconds": 6.51,
+      "source_page": "https://soundboard.pro/sounds/tamam-reis-sen-tehlikesin-alt-n-cocuk-8bd69494dbf3/",
+      "audio_url": "https://media.soundboard.pro/audio/wave-a/8bd69494dbf3698f98016bc92138ccd3d5b53845c477847ce7b7f707c1461b6c.mp3",
+      "suggested_filename": "viral-complete-tamam-reis-tehlikesin.mp3",
+      "why_it_fits": "Celebratory praise for a surprisingly good result.",
+      "rights": "Source clip may be copyrighted; rights remain with the original creator or rightsholder."
+    },
+    {
+      "id": "bugunluk-bu-kadar-limitleri-zorlamayalim",
+      "title": "Bugünlük bu kadar, limitleri zorlamayalım - Kuzey Tekinoğlu",
+      "category": "complete",
+      "duration_seconds": 6.69,
+      "source_page": "https://soundboard.pro/sounds/bugunluk-bu-kadar-limitleri-zorlamayal-m-kuzey-tekinoglu-6b9ee9aefe99/",
+      "audio_url": "https://media.soundboard.pro/audio/wave-a/6b9ee9aefe99f59b7c1a80591db641c39e63895a6aa1dad108146053eae83001.mp3",
+      "suggested_filename": "viral-complete-bugunluk-bu-kadar.mp3",
+      "why_it_fits": "Comic closing line for finished work.",
+      "rights": "Source clip may be copyrighted; rights remain with the original creator or rightsholder."
+    },
+    {
+      "id": "yetersiz-bakiye-sesi",
+      "title": "Yetersiz bakiye sesi",
+      "category": "info",
+      "duration_seconds": 2.58,
+      "source_page": "https://soundboard.pro/sounds/yetersiz-bakiye-sesi-d12682ba8d9e/",
+      "audio_url": "https://media.soundboard.pro/audio/wave-a/d12682ba8d9ecd5473ae71912949363d88a63c8249c256d43472a2dda16ac0b4.mp3",
+      "suggested_filename": "viral-info-yetersiz-bakiye.mp3",
+      "why_it_fits": "Instantly recognizable Turkish internet classic; useful for quota/info alerts.",
+      "rights": "Source clip may be copyrighted; rights remain with the original creator or rightsholder."
+    },
+    {
+      "id": "vay-canina-ne-diyo-bu-kemal-sunal",
+      "title": "Vay canına ne diyo bu - Kemal Sunal",
+      "category": "info",
+      "duration_seconds": 4.83,
+      "source_page": "https://soundboard.pro/sounds/vay-can-na-ne-diyo-bu-kemal-sunal-93e277c16cc1/",
+      "audio_url": "https://media.soundboard.pro/audio/wave-a/93e277c16cc141c0a998e2d481a466df9db010f9a1ca6758f22b59fd78f588c5.mp3",
+      "suggested_filename": "viral-info-vay-canina-ne-diyo.mp3",
+      "why_it_fits": "Classic surprised reaction for informational alerts.",
+      "rights": "Source clip may be copyrighted; rights remain with the original creator or rightsholder."
+    },
+    {
+      "id": "ne-diyooo-oglum",
+      "title": "Ne diyooo oglum",
+      "category": "info",
+      "duration_seconds": 5.72,
+      "source_page": "https://soundboard.pro/sounds/ne-diyooo-oglum-31b127105483/",
+      "audio_url": "https://media.soundboard.pro/audio/wave-a/31b127105483a7400eb66a34c4f6b4d8732fe83e9318822a14e24b69400faeed.mp3",
+      "suggested_filename": "viral-info-ne-diyooo-oglum.mp3",
+      "why_it_fits": "Virally recognizable “what are you saying?” reaction.",
+      "rights": "Source clip may be copyrighted; rights remain with the original creator or rightsholder."
+    }
+  ]
+}

@@ -188,6 +188,11 @@ Highlights:
   file paths play via `paplay`/`aplay`; on Windows only `.wav` files are
   supported (a winsound limitation).
 
+For a metadata-only starter list of short Turkish viral meme sounds, see
+[docs/viral-sounds.md](docs/viral-sounds.md) and the packaged JSON metadata in
+[`src/ai_coding_alerts/assets/viral-sounds.json`](src/ai_coding_alerts/assets/viral-sounds.json).
+The clips themselves are intentionally not vendored.
+
 ## Platform support
 
 | Channel | macOS | Linux | Windows |

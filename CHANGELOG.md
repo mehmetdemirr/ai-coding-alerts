@@ -6,6 +6,12 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+- Metadata-only Turkish viral meme sound pack: curated source links, suggested
+  alert-category mapping and manual installation instructions in
+  `docs/viral-sounds.md` plus machine-readable
+  `src/ai_coding_alerts/assets/viral-sounds.json`. Audio clips are not vendored.
+
 ### Security
 - `install.sh` now installs the newest stable release tag by default instead
   of tracking mutable `main`; set `AI_ALERTS_REF` to override the ref.
