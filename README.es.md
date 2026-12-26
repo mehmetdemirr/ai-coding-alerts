@@ -61,6 +61,10 @@ privado en `~/.local/share/ai-coding-alerts` — nunca toca el Python de tu
 sistema. Tras instalar la CLI ejecuta `ai-alerts install`, que registra hooks
 en cada configuración de agente detectada.
 
+Por defecto resuelve e instala la etiqueta de release estable más reciente en
+lugar de la rama mutable `main`. Define `AI_ALERTS_REF=main` en el entorno si
+realmente quieres la versión en desarrollo.
+
 Si después no se encuentra `ai-alerts`, añade el directorio bin a tu PATH —
 los hooks ya usan rutas absolutas, esto es solo para uso interactivo:
 
@@ -71,9 +75,12 @@ echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zshrc && source ~/.zshrc
 ### pipx / pip (cualquier plataforma, incl. Windows)
 
 ```sh
-pipx install git+https://github.com/mehmetdemirr/ai-coding-alerts.git
+pipx install "git+https://github.com/mehmetdemirr/ai-coding-alerts.git@v0.6.0"
 ai-alerts install
 ```
+
+Usa una etiqueta de release para instalaciones reproducibles. Omite `@v0.6.0`
+solo cuando realmente quieras la rama mutable `main`.
 
 Requiere Python 3.10+. Cero dependencias en tiempo de ejecución — solo stdlib.
 

@@ -63,6 +63,10 @@ System-Python niemals an. Nach der Installation der CLI führt er
 `ai-alerts install` aus, das Hooks in jeder erkannten Agenten-Konfiguration
 registriert.
 
+Standardmäßig löst er das neueste stabile Release-Tag auf und installiert es
+statt des veränderlichen `main`-Branches. Setze `AI_ALERTS_REF=main` in der
+Umgebung, wenn du bewusst den Bleeding-Edge-Stand willst.
+
 Falls `ai-alerts` danach nicht gefunden wird, füge das bin-Verzeichnis deinem
 PATH hinzu — Hooks verwenden bereits absolute Pfade, das ist nur für die
 interaktive Nutzung:
@@ -74,9 +78,12 @@ echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zshrc && source ~/.zshrc
 ### pipx / pip (alle Plattformen, inkl. Windows)
 
 ```sh
-pipx install git+https://github.com/mehmetdemirr/ai-coding-alerts.git
+pipx install "git+https://github.com/mehmetdemirr/ai-coding-alerts.git@v0.6.0"
 ai-alerts install
 ```
+
+Verwende ein Release-Tag für reproduzierbare Installationen. Lasse `@v0.6.0`
+nur weg, wenn du bewusst den veränderlichen `main`-Branch willst.
 
 Erfordert Python 3.10+. Null Laufzeit-Abhängigkeiten — nur stdlib.
 

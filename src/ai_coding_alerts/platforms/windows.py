@@ -114,11 +114,26 @@ class WindowsPlatform(Platform):
         except Exception:
             return False
 
+    def _process_command(self, pid: int) -> str:
+        script = (
+            f'$p = Get-CimInstance Win32_Process -Filter "ProcessId={pid}" -ErrorAction SilentlyContinue; '
+            "if ($p) { $p.CommandLine }"
+        )
+        result = powershell(script, timeout=2)
+        if result is None or result.returncode != 0:
+            return ""
+        output = result.stdout
+        if isinstance(output, bytes):
+            return output.decode("utf-8", errors="replace")
+        return str(output)
+
     def stop_popup(self) -> None:
         pid_path = cfg.popup_pid_path()
         try:
             pid = int(pid_path.read_text().strip())
         except Exception:
+            return
+        if "tk_popup" not in self._process_command(pid).lower():
             return
         try:
             import subprocess
@@ -131,6 +146,8 @@ class WindowsPlatform(Platform):
             )
         except Exception:
             pass
+        with contextlib.suppress(OSError):
+            pid_path.unlink()
 
     def frontmost_app(self) -> str:
         # Reliable foreground-window detection requires Win32 interop;

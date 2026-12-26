@@ -3,6 +3,11 @@
 from __future__ import annotations
 
 import json
+import os
+import shlex
+import shutil
+import subprocess
+from pathlib import Path
 
 import pytest
 
@@ -147,3 +152,59 @@ def test_corrupt_existing_config_recovered(tool_configs, aia_home):
     installer.install(["devin"])
     data = read(tool_configs["devin"])
     assert "hooks" in data
+
+
+def install_script_prefix(tmp_path):
+    script = Path(__file__).resolve().parents[1] / "install.sh"
+    prefix = script.read_text().split("\nmain() {", 1)[0]
+    target = tmp_path / "install-functions.sh"
+    target.write_text(prefix)
+    return target
+
+
+def fake_git_tags(tmp_path):
+    bin_dir = tmp_path / "bin"
+    bin_dir.mkdir()
+    fake_git = bin_dir / "git"
+    fake_git.write_text(
+        "#!/bin/sh\n"
+        "cat <<'EOF'\n"
+        "aaa refs/tags/v0.5.3\n"
+        "bbb refs/tags/v0.6.0\n"
+        "ccc refs/tags/v0.6.0^{}\n"
+        "ddd refs/tags/v0.9.2\n"
+        "eee refs/tags/v0.10.0\n"
+        "fff refs/tags/v0.10.0^{}\n"
+        "EOF\n"
+    )
+    fake_git.chmod(0o755)
+    env = os.environ.copy()
+    env["PATH"] = str(bin_dir) + os.pathsep + env.get("PATH", "")
+    return env
+
+
+def run_install_function(tmp_path, command):
+    functions = install_script_prefix(tmp_path)
+    env = fake_git_tags(tmp_path)
+    shell_command = f". {shlex.quote(str(functions))}; {command}"
+    return subprocess.run(
+        ["sh", "-c", shell_command],
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+
+
+@pytest.mark.skipif(os.name != "posix" or shutil.which("sh") is None, reason="POSIX shell required")
+def test_install_script_selects_highest_stable_tag(tmp_path):
+    result = run_install_function(tmp_path, "latest_release_tag python3")
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.strip() == "v0.10.0"
+
+
+@pytest.mark.skipif(os.name != "posix" or shutil.which("sh") is None, reason="POSIX shell required")
+def test_install_script_ref_override_wins(tmp_path):
+    result = run_install_function(tmp_path, "AI_ALERTS_REF=main; resolve_ref python3")
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.strip() == "main"

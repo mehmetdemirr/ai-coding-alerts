@@ -128,11 +128,32 @@ class LinuxPlatform(Platform):
     def stop_popup(self) -> None:
         self._stop_existing_popup()
 
+    def _process_argv(self, pid: int) -> list[str]:
+        try:
+            raw = Path(f"/proc/{pid}/cmdline").read_bytes()
+        except OSError:
+            return []
+        return [part.decode("utf-8", errors="replace") for part in raw.split(b"\0") if part]
+
+    def _is_popup_process(self, argv: list[str]) -> bool:
+        if not argv:
+            return False
+        executable = Path(argv[0]).name.lower()
+        if executable == "zenity":
+            return True
+        if executable == "timeout":
+            return any(Path(arg).name == "zenity" for arg in argv[1:])
+        if executable.startswith("python"):
+            return any("tk_popup" in arg for arg in argv[1:])
+        return False
+
     def _stop_existing_popup(self) -> None:
         pid_path = cfg.popup_pid_path()
         try:
             pid = int(pid_path.read_text().strip())
         except Exception:
+            return
+        if not self._is_popup_process(self._process_argv(pid)):
             return
         try:
             import os
@@ -142,6 +163,8 @@ class LinuxPlatform(Platform):
             time.sleep(0.1)
         except Exception:
             pass
+        with contextlib.suppress(OSError):
+            pid_path.unlink()
 
     def frontmost_app(self) -> str:
         xdotool = shutil.which("xdotool")

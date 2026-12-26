@@ -58,6 +58,10 @@ Kurulum betiği öncelikle [pipx](https://pipx.pypa.io) kullanır, yoksa
 Python'una asla dokunmaz. CLI'yi kurduktan sonra `ai-alerts install`
 çalıştırır; bu, algılanan tüm ajan yapılandırmalarına hook'ları kaydeder.
 
+Varsayılan olarak değişken `main` branch'i yerine en yeni kararlı release
+tag'ini çözüp onu kurar. Bilinçli olarak en güncel geliştirme halini
+istiyorsan ortamda `AI_ALERTS_REF=main` kullan.
+
 Sonrasında `ai-alerts` bulunamazsa bin dizinini PATH'e ekle — hook'lar zaten
 mutlak yol kullanıyor, bu sadece etkileşimli kullanım için:
 
@@ -68,9 +72,12 @@ echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zshrc && source ~/.zshrc
 ### pipx / pip (her platform, Windows dahil)
 
 ```sh
-pipx install git+https://github.com/mehmetdemirr/ai-coding-alerts.git
+pipx install "git+https://github.com/mehmetdemirr/ai-coding-alerts.git@v0.6.0"
 ai-alerts install
 ```
+
+Tekrarlanabilir kurulum için release tag'i kullan. Yalnızca bilinçli olarak
+değişken `main` branch'ini istiyorsan `@v0.6.0` kısmını çıkar.
 
 Python 3.10+ gerekir. Sıfır çalışma zamanı bağımlılığı — sadece stdlib.
 

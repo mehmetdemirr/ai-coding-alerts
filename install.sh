@@ -4,12 +4,13 @@
 #   curl -fsSL https://raw.githubusercontent.com/mehmetdemirr/ai-coding-alerts/main/install.sh | sh
 #
 # Installs the ai-alerts CLI (preferring pipx, falling back to a private venv)
-# and registers hooks for Devin, Claude Code and Codex.
+# and registers hooks for Devin, Claude Code and Codex. By default it installs
+# the newest stable release tag; set AI_ALERTS_REF=main for the bleeding edge.
 
 set -eu
 
 REPO_URL="https://github.com/mehmetdemirr/ai-coding-alerts.git"
-PIP_PACKAGE="git+${REPO_URL}"
+PIP_PACKAGE=""
 DATA_HOME="${XDG_DATA_HOME:-$HOME/.local/share}/ai-coding-alerts"
 BIN_DIR="$HOME/.local/bin"
 
@@ -32,7 +33,7 @@ find_python() {
             version="$("$candidate" -c 'import sys; print("%d.%d" % sys.version_info[:2])' 2>/dev/null || echo 0.0)"
             major="${version%%.*}"
             minor="${version##*.}"
-            if [ "$major" -ge 3 ] && [ "$minor" -ge 9 ]; then
+            if [ "$major" -ge 3 ] && [ "$minor" -ge 10 ]; then
                 printf '%s' "$candidate"
                 return 0
             fi
@@ -41,13 +42,42 @@ find_python() {
     return 1
 }
 
+latest_release_tag() {
+    python_cmd="$1"
+    git ls-remote --tags "$REPO_URL" 2>/dev/null | "$python_cmd" -c '
+import re
+import sys
+
+versions = []
+for line in sys.stdin:
+    parts = line.strip().split()
+    if len(parts) != 2:
+        continue
+    match = re.fullmatch(r"refs/tags/v(\d+)\.(\d+)\.(\d+)(?:\^\{\})?", parts[1])
+    if match:
+        versions.append(tuple(int(part) for part in match.groups()))
+if versions:
+    version = max(versions)
+    print("v%d.%d.%d" % version)
+'
+}
+
+resolve_ref() {
+    if [ -n "${AI_ALERTS_REF:-}" ]; then
+        printf '%s' "$AI_ALERTS_REF"
+        return
+    fi
+    tag="$(latest_release_tag "$1" 2>/dev/null || true)"
+    if [ -n "$tag" ]; then
+        printf '%s' "$tag"
+    else
+        printf '%s' "main"
+    fi
+}
+
 install_with_pipx() {
     log "Installing with pipx..."
-    if pipx list 2>/dev/null | grep -q "ai-coding-alerts"; then
-        pipx upgrade ai-coding-alerts || pipx install --force "$PIP_PACKAGE"
-    else
-        pipx install "$PIP_PACKAGE"
-    fi
+    pipx install --force "$PIP_PACKAGE"
 }
 
 install_with_venv() {
@@ -67,8 +97,12 @@ main() {
     need_cmd git || fail "git is required"
 
     if ! python_cmd="$(find_python)"; then
-        fail "python 3.9+ is required"
+        fail "python 3.10+ is required"
     fi
+
+    ref="$(resolve_ref "$python_cmd")"
+    PIP_PACKAGE="git+${REPO_URL}@${ref}"
+    log "Installing ref: $ref"
 
     if need_cmd pipx; then
         install_with_pipx

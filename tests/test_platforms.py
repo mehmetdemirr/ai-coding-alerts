@@ -2,7 +2,11 @@
 
 from __future__ import annotations
 
+import os
+import signal
+import subprocess
 import sys
+from types import SimpleNamespace
 
 import pytest
 
@@ -62,3 +66,96 @@ def test_tk_popup_command_position_omitted_when_center():
     command = tk_popup_command("info", "t", "m", "s", {"duration": 5, "position": "center"})
     assert command is not None
     assert "--position" not in " ".join(command)
+
+
+def write_popup_pid(pid=1234):
+    from ai_coding_alerts import config as cfg
+
+    cfg.popup_pid_path().parent.mkdir(parents=True, exist_ok=True)
+    cfg.popup_pid_path().write_text(str(pid))
+    return cfg.popup_pid_path()
+
+
+def test_linux_popup_process_detection():
+    from ai_coding_alerts.platforms.linux import LinuxPlatform
+
+    platform = LinuxPlatform()
+    assert platform._is_popup_process(["/usr/bin/zenity", "--info"]) is True
+    assert platform._is_popup_process(["/usr/bin/timeout", "5", "/usr/bin/zenity", "--info"]) is True
+    assert platform._is_popup_process(["python3", "/opt/ai-coding-alerts/tk_popup.py", "--kind", "info"]) is True
+    assert platform._is_popup_process(["/usr/bin/python3", "/opt/unrelated.py"]) is False
+    assert platform._is_popup_process(["/usr/bin/bash", "zenity"]) is False
+
+
+def test_linux_popup_kill_rejects_unrelated_process(aia_home, monkeypatch):
+    from ai_coding_alerts import config as cfg
+    from ai_coding_alerts.platforms.linux import LinuxPlatform
+
+    pid_path = write_popup_pid()
+    kills = []
+    monkeypatch.setattr(LinuxPlatform, "_process_argv", lambda self, pid: ["/usr/bin/python3", "/opt/other.py"])
+    monkeypatch.setattr(os, "kill", lambda pid, sig: kills.append((pid, sig)))
+
+    LinuxPlatform().stop_popup()
+
+    assert kills == []
+    assert pid_path.exists()
+    assert cfg.popup_pid_path().exists()
+
+
+def test_linux_popup_kill_allows_tk_popup(aia_home, monkeypatch):
+    from ai_coding_alerts.platforms.linux import LinuxPlatform
+
+    pid_path = write_popup_pid()
+    kills = []
+    monkeypatch.setattr(
+        LinuxPlatform,
+        "_process_argv",
+        lambda self, pid: ["python3", "/opt/ai-coding-alerts/tk_popup.py"],
+    )
+    monkeypatch.setattr(os, "kill", lambda pid, sig: kills.append((pid, sig)))
+
+    LinuxPlatform().stop_popup()
+
+    assert kills == [(1234, signal.SIGTERM)]
+    assert not pid_path.exists()
+
+
+def test_windows_popup_kill_rejects_unrelated_process(aia_home, monkeypatch):
+    from ai_coding_alerts.platforms import windows
+
+    pid_path = write_popup_pid()
+    calls = []
+    monkeypatch.setattr(
+        windows,
+        "powershell",
+        lambda script, timeout=5: SimpleNamespace(returncode=0, stdout=b"C:/python/python.exe C:/other.py"),
+    )
+    monkeypatch.setattr(subprocess, "run", lambda *args, **kwargs: calls.append(args[0]))
+
+    windows.WindowsPlatform().stop_popup()
+
+    assert calls == []
+    assert pid_path.exists()
+
+
+def test_windows_popup_kill_allows_tk_popup(aia_home, monkeypatch):
+    from ai_coding_alerts.platforms import windows
+
+    pid_path = write_popup_pid()
+    calls = []
+    monkeypatch.setattr(
+        windows,
+        "powershell",
+        lambda script, timeout=5: SimpleNamespace(returncode=0, stdout=b"C:/python/python.exe C:/app/tk_popup.py"),
+    )
+    monkeypatch.setattr(
+        subprocess,
+        "run",
+        lambda *args, **kwargs: calls.append(args[0]) or SimpleNamespace(returncode=0),
+    )
+
+    windows.WindowsPlatform().stop_popup()
+
+    assert calls == [["taskkill", "/PID", "1234", "/F"]]
+    assert not pid_path.exists()

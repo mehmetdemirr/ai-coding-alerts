@@ -59,6 +59,10 @@ private venv in `~/.local/share/ai-coding-alerts` — it never touches your
 system Python. After installing the CLI it runs `ai-alerts install`, which
 registers hooks in every detected agent config.
 
+By default it resolves and installs the newest stable release tag instead of
+the mutable `main` branch. Set `AI_ALERTS_REF=main` in the environment if you
+intentionally want the bleeding edge.
+
 If `ai-alerts` is not found afterwards, add the bin directory to your PATH —
 hooks already use absolute paths, this is only for interactive use:
 
@@ -69,9 +73,12 @@ echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zshrc && source ~/.zshrc
 ### pipx / pip (any platform, incl. Windows)
 
 ```sh
-pipx install git+https://github.com/mehmetdemirr/ai-coding-alerts.git
+pipx install "git+https://github.com/mehmetdemirr/ai-coding-alerts.git@v0.6.0"
 ai-alerts install
 ```
+
+Use a release tag for reproducible installs. Omit `@v0.6.0` only when you
+intentionally want the mutable `main` branch.
 
 Requires Python 3.10+. Zero runtime dependencies — stdlib only.
 
